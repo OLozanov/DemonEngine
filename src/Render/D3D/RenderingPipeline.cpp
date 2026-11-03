@@ -8,6 +8,7 @@
 #ifndef EDITOR
 
 #include "CompiledShaders/GI.hlsl.h"
+#include "CompiledShaders/GISpecular.hlsl.h"
 #include "CompiledShaders/Denoise_spatial.hlsl.h"
 #include "CompiledShaders/DisocclusionBlur.hlsl.h"
 
@@ -81,19 +82,19 @@ ComPtr<ID3D12PipelineState> RenderingPipeline::m_pipelineState[rm_count];
 ComPtr<ID3D12RootSignature> RenderingPipeline::m_computeRootSignature[cm_count];
 ComPtr<ID3D12PipelineState> RenderingPipeline::m_computePipelineState[cm_count];
 
-ComPtr<ID3D12RootSignature> RenderingPipeline::m_dxrGlobalRootSignature;
+ComPtr<ID3D12RootSignature> RenderingPipeline::m_dxrGlobalRootSignature[rt_count];
 ComPtr<ID3D12RootSignature> RenderingPipeline::m_dxrLocalRootSignature;
-ComPtr<ID3D12StateObject> RenderingPipeline::m_dxrState;
+ComPtr<ID3D12StateObject> RenderingPipeline::m_dxrState[rt_count];
 
-ComPtr<ID3D12Resource> RenderingPipeline::m_missShaderTable;
-ComPtr<ID3D12Resource> RenderingPipeline::m_hitGroupShaderTable;
-ComPtr<ID3D12Resource> RenderingPipeline::m_rayGenShaderTable;
+ComPtr<ID3D12Resource> RenderingPipeline::m_missShaderTable[rt_count];
+ComPtr<ID3D12Resource> RenderingPipeline::m_hitGroupShaderTable[rt_count];
+ComPtr<ID3D12Resource> RenderingPipeline::m_rayGenShaderTable[rt_count];
 
 ComPtr<ID3D12CommandAllocator> RenderingPipeline::m_computeCommandAllocator[cm_count];
 ComPtr<ID3D12GraphicsCommandList> RenderingPipeline::m_computeCommandList[cm_count];
 
-ComPtr<ID3D12CommandAllocator> RenderingPipeline::m_dxrCommandAllocator;
-ComPtr<ID3D12GraphicsCommandList5> RenderingPipeline::m_dxrCommandList;
+ComPtr<ID3D12CommandAllocator> RenderingPipeline::m_dxrCommandAllocator[rt_count];
+ComPtr<ID3D12GraphicsCommandList5> RenderingPipeline::m_dxrCommandList[rt_count];
 
 void RenderingPipeline::Init()
 {
@@ -131,10 +132,13 @@ void RenderingPipeline::Init()
 
     if (D3DInstance::GetInstance().rtxSupport())
     {
-        CreateGlobalRtSignature();
-        CreateLocalRtSignature();
-        SetupRaytracingPipeline();
-        BuildRaytracingShaderTables();
+        SetupDiffuseGISignature();
+        SetupSpecularGISignature();
+        SetupLocalRtSignature();
+        SetupRaytracingPipeline(rt_diffuse_gi, g_pGIShader, ARRAYSIZE(g_pGIShader), sizeof(vec3));
+        SetupRaytracingPipeline(rt_specular_gi, g_pGISpecularShader, ARRAYSIZE(g_pGISpecularShader), sizeof(vec4));
+        BuildRaytracingShaderTables(rt_diffuse_gi);
+        BuildRaytracingShaderTables(rt_specular_gi);
     }
 
 #endif
@@ -2626,7 +2630,7 @@ void RenderingPipeline::SetupLightingShader()
     ThrowIfFailed(d3dInstance.device()->CreateComputePipelineState(&computePsoDesc, IID_PPV_ARGS(&m_computePipelineState[cm_lighting])));
 }
 
-void RenderingPipeline::CreateGlobalRtSignature()
+void RenderingPipeline::SetupDiffuseGISignature()
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
@@ -2703,10 +2707,90 @@ void RenderingPipeline::CreateGlobalRtSignature()
     ComPtr<ID3DBlob> signature;
     ComPtr<ID3DBlob> error;
     ThrowIfFailed(D3DX12SerializeVersionedRootSignature(&globalRootSignatureDesc, featureData.HighestVersion, &signature, &error));
-    ThrowIfFailed(d3dInstance.device()->CreateRootSignature(0, signature->GetBufferPointer(), signature->GetBufferSize(), IID_PPV_ARGS(&m_dxrGlobalRootSignature)));
+    ThrowIfFailed(d3dInstance.device()->CreateRootSignature(0, signature->GetBufferPointer(), signature->GetBufferSize(), IID_PPV_ARGS(&m_dxrGlobalRootSignature[rt_diffuse_gi])));
 }
 
-void RenderingPipeline::CreateLocalRtSignature()
+void RenderingPipeline::SetupSpecularGISignature()
+{
+    D3DInstance& d3dInstance = D3DInstance::GetInstance();
+
+    D3D12_FEATURE_DATA_ROOT_SIGNATURE featureData = {};
+
+    featureData.HighestVersion = D3D_ROOT_SIGNATURE_VERSION_1_1;
+
+    if (FAILED(d3dInstance.device()->CheckFeatureSupport(D3D12_FEATURE_ROOT_SIGNATURE, &featureData, sizeof(featureData))))
+    {
+        featureData.HighestVersion = D3D_ROOT_SIGNATURE_VERSION_1_0;
+    }
+
+    CD3DX12_DESCRIPTOR_RANGE1 ranges[11];
+    ranges[0].Init(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 0);
+    ranges[1].Init(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 1);
+    ranges[2].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[3].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 2, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[4].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 3, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[5].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 4, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[6].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 5, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[7].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 6, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[8].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 7, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DATA_STATIC);
+    ranges[9].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 8, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+    ranges[10].Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 9, 0, D3D12_DESCRIPTOR_RANGE_FLAG_DESCRIPTORS_VOLATILE);
+
+    CD3DX12_ROOT_PARAMETER1 rootParameters[14];
+    rootParameters[0].InitAsShaderResourceView(0);
+    rootParameters[1].InitAsConstantBufferView(0, 0, D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC);
+    rootParameters[2].InitAsConstantBufferView(1, 0, D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC);
+    rootParameters[3].InitAsDescriptorTable(1, &ranges[0]);
+    rootParameters[4].InitAsDescriptorTable(1, &ranges[1]);
+    rootParameters[5].InitAsDescriptorTable(1, &ranges[2]);
+    rootParameters[6].InitAsDescriptorTable(1, &ranges[3]);
+    rootParameters[7].InitAsDescriptorTable(1, &ranges[4]);
+    rootParameters[8].InitAsDescriptorTable(1, &ranges[5]);
+    rootParameters[9].InitAsDescriptorTable(1, &ranges[6]);
+    rootParameters[10].InitAsDescriptorTable(1, &ranges[7]);
+    rootParameters[11].InitAsDescriptorTable(1, &ranges[8]);
+    rootParameters[12].InitAsDescriptorTable(1, &ranges[9]);
+    rootParameters[13].InitAsDescriptorTable(1, &ranges[10]);
+
+    D3D12_STATIC_SAMPLER_DESC samplers[2];
+
+    samplers[0].Filter = D3D12_FILTER_MIN_MAG_LINEAR_MIP_POINT;
+    samplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+    samplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+    samplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+    samplers[0].MipLODBias = 0;
+    samplers[0].MaxAnisotropy = 0;
+    samplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+    samplers[0].BorderColor = D3D12_STATIC_BORDER_COLOR_TRANSPARENT_BLACK;
+    samplers[0].MinLOD = 0.0f;
+    samplers[0].MaxLOD = 0.0f;
+    samplers[0].ShaderRegister = 0;
+    samplers[0].RegisterSpace = 0;
+    samplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+
+    samplers[1].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
+    samplers[1].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+    samplers[1].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+    samplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+    samplers[1].MipLODBias = 0;
+    samplers[1].MaxAnisotropy = 0;
+    samplers[1].ComparisonFunc = D3D12_COMPARISON_FUNC_LESS;
+    samplers[1].BorderColor = D3D12_STATIC_BORDER_COLOR_TRANSPARENT_BLACK;
+    samplers[1].MinLOD = 0.0f;
+    samplers[1].MaxLOD = D3D12_FLOAT32_MAX;
+    samplers[1].ShaderRegister = 1;
+    samplers[1].RegisterSpace = 0;
+    samplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+
+    CD3DX12_VERSIONED_ROOT_SIGNATURE_DESC globalRootSignatureDesc(_countof(rootParameters), rootParameters, _countof(samplers), samplers);
+
+    ComPtr<ID3DBlob> signature;
+    ComPtr<ID3DBlob> error;
+    ThrowIfFailed(D3DX12SerializeVersionedRootSignature(&globalRootSignatureDesc, featureData.HighestVersion, &signature, &error));
+    ThrowIfFailed(d3dInstance.device()->CreateRootSignature(0, signature->GetBufferPointer(), signature->GetBufferSize(), IID_PPV_ARGS(&m_dxrGlobalRootSignature[rt_specular_gi])));
+}
+
+void RenderingPipeline::SetupLocalRtSignature()
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
@@ -2730,7 +2814,7 @@ void RenderingPipeline::CreateLocalRtSignature()
     ThrowIfFailed(d3dInstance.device()->CreateRootSignature(0, signature->GetBufferPointer(), signature->GetBufferSize(), IID_PPV_ARGS(&m_dxrLocalRootSignature)));
 }
 
-void RenderingPipeline::SetupRaytracingPipeline()
+void RenderingPipeline::SetupRaytracingPipeline(RaytraceMode mode, const uint8_t* code, size_t size, size_t payload)
 {
     ComPtr<ID3D12Device5> dxrDevice;
     D3DInstance::GetInstance().device()->QueryInterface(IID_PPV_ARGS(&dxrDevice));
@@ -2738,7 +2822,7 @@ void RenderingPipeline::SetupRaytracingPipeline()
     CD3DX12_STATE_OBJECT_DESC raytracingPipeline{ D3D12_STATE_OBJECT_TYPE_RAYTRACING_PIPELINE };
 
     auto lib = raytracingPipeline.CreateSubobject<CD3DX12_DXIL_LIBRARY_SUBOBJECT>();
-    D3D12_SHADER_BYTECODE libdxil = CD3DX12_SHADER_BYTECODE((void*)g_pGIShader, ARRAYSIZE(g_pGIShader));
+    D3D12_SHADER_BYTECODE libdxil = CD3DX12_SHADER_BYTECODE((void*)code, size);
     lib->SetDXILLibrary(&libdxil);
     lib->DefineExport(RaygenShaderName);
     lib->DefineExport(ClosestHitShaderName);
@@ -2750,7 +2834,7 @@ void RenderingPipeline::SetupRaytracingPipeline()
     hitGroup->SetHitGroupType(D3D12_HIT_GROUP_TYPE_TRIANGLES);
 
     auto shaderConfig = raytracingPipeline.CreateSubobject<CD3DX12_RAYTRACING_SHADER_CONFIG_SUBOBJECT>();
-    UINT payloadSize = sizeof(vec3);    // float3 pixelColor
+    UINT payloadSize = payload;    // float3 pixelColor
     UINT attributeSize = sizeof(vec2);  // float2 barycentrics
     shaderConfig->Config(payloadSize, attributeSize);
 
@@ -2762,16 +2846,16 @@ void RenderingPipeline::SetupRaytracingPipeline()
     rootSignatureAssociation->AddExport(HitGroupName);
 
     auto globalRootSignature = raytracingPipeline.CreateSubobject<CD3DX12_GLOBAL_ROOT_SIGNATURE_SUBOBJECT>();
-    globalRootSignature->SetRootSignature(m_dxrGlobalRootSignature.Get());
+    globalRootSignature->SetRootSignature(m_dxrGlobalRootSignature[mode].Get());
 
     auto pipelineConfig = raytracingPipeline.CreateSubobject<CD3DX12_RAYTRACING_PIPELINE_CONFIG_SUBOBJECT>();
     UINT maxRecursionDepth = 1; 
     pipelineConfig->Config(maxRecursionDepth);
 
-    ThrowIfFailed(dxrDevice->CreateStateObject(raytracingPipeline, IID_PPV_ARGS(&m_dxrState)));
+    ThrowIfFailed(dxrDevice->CreateStateObject(raytracingPipeline, IID_PPV_ARGS(&m_dxrState[mode])));
 }
 
-void RenderingPipeline::BuildRaytracingShaderTables()
+void RenderingPipeline::BuildRaytracingShaderTables(RaytraceMode mode)
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
@@ -2780,7 +2864,7 @@ void RenderingPipeline::BuildRaytracingShaderTables()
     void* hitGroupShaderIdentifier;
 
     ComPtr<ID3D12StateObjectProperties> stateObjectProperties;
-    ThrowIfFailed(m_dxrState.As(&stateObjectProperties));
+    ThrowIfFailed(m_dxrState[mode].As(&stateObjectProperties));
 
     rayGenShaderIdentifier = stateObjectProperties->GetShaderIdentifier(RaygenShaderName);
     missShaderIdentifier = stateObjectProperties->GetShaderIdentifier(MissShaderName);
@@ -2799,11 +2883,11 @@ void RenderingPipeline::BuildRaytracingShaderTables()
         &bufferDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ,
         nullptr,
-        IID_PPV_ARGS(&m_rayGenShaderTable)));
+        IID_PPV_ARGS(&m_rayGenShaderTable[mode])));
 
-    m_rayGenShaderTable->Map(0, &readRange, reinterpret_cast<void**>(&data));
+    m_rayGenShaderTable[mode]->Map(0, &readRange, reinterpret_cast<void**>(&data));
     memcpy(data, rayGenShaderIdentifier, D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES);
-    m_rayGenShaderTable->Unmap(0, nullptr);
+    m_rayGenShaderTable[mode]->Unmap(0, nullptr);
 
     ThrowIfFailed(d3dInstance.device()->CreateCommittedResource(
         &heapProperties,
@@ -2811,11 +2895,11 @@ void RenderingPipeline::BuildRaytracingShaderTables()
         &bufferDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ,
         nullptr,
-        IID_PPV_ARGS(&m_missShaderTable)));
+        IID_PPV_ARGS(&m_missShaderTable[mode])));
 
-    m_missShaderTable->Map(0, &readRange, reinterpret_cast<void**>(&data));
+    m_missShaderTable[mode]->Map(0, &readRange, reinterpret_cast<void**>(&data));
     memcpy(data, missShaderIdentifier, D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES);
-    m_missShaderTable->Unmap(0, nullptr);
+    m_missShaderTable[mode]->Unmap(0, nullptr);
 
     ThrowIfFailed(d3dInstance.device()->CreateCommittedResource(
         &heapProperties,
@@ -2823,24 +2907,24 @@ void RenderingPipeline::BuildRaytracingShaderTables()
         &hitTableDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ,
         nullptr,
-        IID_PPV_ARGS(&m_hitGroupShaderTable)));
+        IID_PPV_ARGS(&m_hitGroupShaderTable[mode])));
 
     uint32_t defaultMat = 0;
 
-    m_hitGroupShaderTable->Map(0, &readRange, reinterpret_cast<void**>(&data));
+    m_hitGroupShaderTable[mode]->Map(0, &readRange, reinterpret_cast<void**>(&data));
     memcpy(data, hitGroupShaderIdentifier, D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES);
     memcpy((uint8_t*)data + D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES, &defaultMat, sizeof(uint32_t));
-    m_hitGroupShaderTable->Unmap(0, nullptr);
+    m_hitGroupShaderTable[mode]->Unmap(0, nullptr);
 }
 
-void RenderingPipeline::RaytraceSetGeometryParams(std::vector<uint32_t> params)
+void RenderingPipeline::RaytraceSetGeometryParams(RaytraceMode mode, std::vector<uint32_t> params)
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
     void* hitGroupShaderIdentifier;
 
     ComPtr<ID3D12StateObjectProperties> stateObjectProperties;
-    ThrowIfFailed(m_dxrState.As(&stateObjectProperties));
+    ThrowIfFailed(m_dxrState[mode].As(&stateObjectProperties));
 
     hitGroupShaderIdentifier = stateObjectProperties->GetShaderIdentifier(HitGroupName);
 
@@ -2860,9 +2944,9 @@ void RenderingPipeline::RaytraceSetGeometryParams(std::vector<uint32_t> params)
         &hitTableDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ,
         nullptr,
-        IID_PPV_ARGS(&m_hitGroupShaderTable)));
+        IID_PPV_ARGS(&m_hitGroupShaderTable[mode])));
 
-    m_hitGroupShaderTable->Map(0, &readRange, reinterpret_cast<void**>(&data));
+    m_hitGroupShaderTable[mode]->Map(0, &readRange, reinterpret_cast<void**>(&data));
 
     for (size_t i = 0; i < params.size(); i++)
     {
@@ -2872,7 +2956,7 @@ void RenderingPipeline::RaytraceSetGeometryParams(std::vector<uint32_t> params)
         memcpy(ptr + paramOffset, &params[i], sizeof(uint32_t));
     }
 
-    m_hitGroupShaderTable->Unmap(0, nullptr);
+    m_hitGroupShaderTable[mode]->Unmap(0, nullptr);
 }
 
 #endif
@@ -2881,7 +2965,7 @@ void RenderingPipeline::InitResources()
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
    
-    for (int i = 0; i < cm_count; i++)
+    for (size_t i = 0; i < cm_count; i++)
     {
         d3dInstance.device()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&m_computeCommandAllocator[i]));
         d3dInstance.device()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_computeCommandAllocator[i].Get(), nullptr, IID_PPV_ARGS(&m_computeCommandList[i]));
@@ -2894,11 +2978,14 @@ void RenderingPipeline::InitResources()
 
     d3dInstance.device()->QueryInterface(IID_PPV_ARGS(&dxrDevice));
 
-    d3dInstance.device()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&m_dxrCommandAllocator));
-    d3dInstance.device()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_dxrCommandAllocator.Get(), nullptr, IID_PPV_ARGS(&dxrCommandList));
+    for (size_t i = 0; i < rt_count; i++)
+    {
+        d3dInstance.device()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&m_dxrCommandAllocator[i]));
+        d3dInstance.device()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_dxrCommandAllocator[i].Get(), nullptr, IID_PPV_ARGS(&dxrCommandList));
 
-    dxrCommandList->Close();
-    dxrCommandList->QueryInterface(IID_PPV_ARGS(&m_dxrCommandList));
+        dxrCommandList->Close();
+        dxrCommandList->QueryInterface(IID_PPV_ARGS(&m_dxrCommandList[i]));
+    }
 }
 
 void RenderingPipeline::SetFiltering(uint8_t val)
@@ -2948,43 +3035,43 @@ ID3D12GraphicsCommandList* RenderingPipeline::StartCompute(ComputeMode mode)
     return m_computeCommandList[mode].Get(); 
 }
 
-ID3D12GraphicsCommandList5* RenderingPipeline::StartRaytracing()
+RaytraceContext RenderingPipeline::StartRaytracing(RaytraceMode mode)
 {
     ID3D12DescriptorHeap* srvHeap = D3DInstance::GetInstance().descriptorHeap();
 
-    m_dxrCommandAllocator->Reset();
-    m_dxrCommandList->Reset(m_dxrCommandAllocator.Get(), nullptr);
-    m_dxrCommandList->SetComputeRootSignature(m_dxrGlobalRootSignature.Get());
-    m_dxrCommandList->SetDescriptorHeaps(1, &srvHeap);
-    m_dxrCommandList->SetPipelineState1(m_dxrState.Get());
+    m_dxrCommandAllocator[mode]->Reset();
+    m_dxrCommandList[mode]->Reset(m_dxrCommandAllocator[mode].Get(), nullptr);
+    m_dxrCommandList[mode]->SetComputeRootSignature(m_dxrGlobalRootSignature[mode].Get());
+    m_dxrCommandList[mode]->SetDescriptorHeaps(1, &srvHeap);
+    m_dxrCommandList[mode]->SetPipelineState1(m_dxrState[mode].Get());
 
-    return m_dxrCommandList.Get();
+    return RaytraceContext(m_dxrCommandList[mode].Get(), mode);
 }
 
 void RenderingPipeline::RaytraceStartBuild()
 {
-    m_dxrCommandAllocator->Reset();
-    m_dxrCommandList->Reset(m_dxrCommandAllocator.Get(), nullptr);
+    m_dxrCommandAllocator[0]->Reset();
+    m_dxrCommandList[0]->Reset(m_dxrCommandAllocator[0].Get(), nullptr);
 }
 
 void RenderingPipeline::RaytraceBuildAs(const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC* bottomLevelAsDesc)
 {
-    m_dxrCommandList->BuildRaytracingAccelerationStructure(bottomLevelAsDesc, 0, nullptr);
+    m_dxrCommandList[0]->BuildRaytracingAccelerationStructure(bottomLevelAsDesc, 0, nullptr);
 }
 
 void RenderingPipeline::RaytraceBuildBarrier(ID3D12Resource* resource)
 {
     CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::UAV(resource);
-    m_dxrCommandList->ResourceBarrier(1, &barrier);
+    m_dxrCommandList[0]->ResourceBarrier(1, &barrier);
 }
 
 void RenderingPipeline::RaytraceFinishBuild()
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
-    m_dxrCommandList->Close();
+    m_dxrCommandList[0]->Close();
 
-    d3dInstance.execute(m_dxrCommandList.Get());
+    d3dInstance.execute(m_dxrCommandList[0].Get());
     d3dInstance.WaitForGpu();
 }
 

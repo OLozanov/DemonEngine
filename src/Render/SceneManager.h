@@ -180,9 +180,11 @@ private:
     void shadowPass();
     void lightPass();
     void skyPass();
-    void raytracePass(RaytraceContext& rc);
+    void diffuseRaytracePass(RaytraceContext& rc);
+    void specularRaytracePass(RaytraceContext& rc);
     void denoisePass(ComputeContext& context);
-    void giPass();
+    void diffuseGiPass();
+    void specularGiPass();
     void spritePass();
     void fogPass();
 

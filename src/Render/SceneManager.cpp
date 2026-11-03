@@ -982,7 +982,7 @@ void SceneManager::skyPass()
     m_commandList.drawIndexed(36);
 }
 
-void SceneManager::raytracePass(RaytraceContext& rc)
+void SceneManager::diffuseRaytracePass(RaytraceContext& rc)
 {
     int backBuffer = (m_frontBuffer + 1) & 1;
 
@@ -1016,10 +1016,42 @@ void SceneManager::raytracePass(RaytraceContext& rc)
                  Barrier(m_sppBuffer[m_frontBuffer], STATE_WRITE, STATE_SHADER_READ) });
 }
 
+void SceneManager::specularRaytracePass(RaytraceContext& rc)
+{
+    int backBuffer = (m_frontBuffer + 1) & 1;
+
+    rc.updateScene(m_raytraceScene);
+
+    m_barriers.transit(m_ambientBuffer[1], STATE_SHADER_READ, STATE_WRITE);
+    m_barriers.transit(m_sppBuffer[m_frontBuffer], STATE_SHADER_READ, STATE_WRITE);
+    m_barriers.transit(m_depthBuffer[m_frontBuffer], STATE_SHADER_READ);
+    m_barriers.transit(m_flatNormalsBuffer[m_frontBuffer], STATE_SHADER_READ);
+    rc.barrier(m_barriers);
+
+    rc.bindBuffer(0, m_raytraceScene);
+
+    rc.bindConstantBuffer(1, m_raytraceContantBuffer);
+    rc.bindConstantBuffer(2, m_dirLight.shadowMatrices());
+
+    rc.bind(3, m_ambientBuffer[1].writeHandle());
+    rc.bind(4, m_sppBuffer[m_frontBuffer].writeHandle());
+    rc.bind(5, m_depthBuffer[m_frontBuffer]);
+    rc.bind(6, m_ambientBuffer[0]);
+    rc.bind(7, m_sppBuffer[backBuffer]);
+    rc.bind(8, m_depthBuffer[backBuffer]);
+    rc.bind(9, m_flatNormalsBuffer[m_frontBuffer]);
+    rc.bind(10, m_flatNormalsBuffer[backBuffer]);
+    rc.bind(11, m_paramsBuffer);
+    rc.bind(12, m_blueNoiseMask->handle);
+    rc.bind(13, m_shadowBuffer);
+    rc.dispatchRays(m_width, m_height);
+
+    rc.barrier({ Barrier(m_ambientBuffer[1], STATE_WRITE, STATE_SHADER_READ),
+                 Barrier(m_sppBuffer[m_frontBuffer], STATE_WRITE, STATE_SHADER_READ) });
+}
+
 void SceneManager::denoisePass(ComputeContext& context)
 {
-    //ComputeContext context = RenderingPipeline::StartCompute(RenderingPipeline::cm_denoise_spatial);
-
     context.setComputeMode(RenderingPipeline::cm_denoise_spatial);
     context.barrier(Barrier(m_ambientBuffer[0], STATE_SHADER_READ, STATE_WRITE));
 
@@ -1042,16 +1074,25 @@ void SceneManager::denoisePass(ComputeContext& context)
     context.bind(3, m_depthBuffer[m_frontBuffer]);
     context.bind(4, m_sppBuffer[m_frontBuffer]);
     context.dispatch(m_width, m_height, 1);
-
-    //context.barrier(Barrier(m_ambientBuffer[1], STATE_WRITE, STATE_READ));
 }
 
-void SceneManager::giPass()
+void SceneManager::diffuseGiPass()
 {
-    RaytraceContext rc = RenderingPipeline::StartRaytracing();
+    RaytraceContext rc = RenderingPipeline::StartRaytracing(RenderingPipeline::rt_diffuse_gi);
     ComputeContext context(rc);
 
-    raytracePass(rc);
+    diffuseRaytracePass(rc);
+    denoisePass(context);
+
+    context.finish();
+}
+
+void SceneManager::specularGiPass()
+{
+    RaytraceContext rc = RenderingPipeline::StartRaytracing(RenderingPipeline::rt_specular_gi);
+    ComputeContext context(rc);
+
+    specularRaytracePass(rc);
     denoisePass(context);
 
     context.finish();
@@ -1435,7 +1476,7 @@ void SceneManager::display()
         geometryPass();
 
         if (!m_omniLights.empty() || !m_spotLights.empty() || dirLightActive) shadowPass();
-        if (m_giActive && m_enableGI) giPass();
+        if (m_giActive && m_enableGI) diffuseGiPass();
 
         m_commandList.start();
 

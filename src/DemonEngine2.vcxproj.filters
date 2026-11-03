@@ -353,6 +353,9 @@
     <ClCompile Include="UI\Path.cpp">
       <Filter>Source\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Render\D3D\RaytraceContext.cpp">
+      <Filter>Source\Render\D3D</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Game.h">
@@ -779,6 +782,9 @@
       <Filter>Source\Render\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Render\Shaders\DisocclusionBlur.hlsl">
+      <Filter>Source\Render\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Render\Shaders\GISpecular.hlsl">
       <Filter>Source\Render\Shaders</Filter>
     </FxCompile>
   </ItemGroup>

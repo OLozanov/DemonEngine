@@ -5,8 +5,11 @@
 #include <wrl.h>
 
 #include "Render/D3D/d3dx12.h"
+#include "Render/D3D/RaytraceContext.h"
 
 #include "math/math3d.h"
+
+#undef EDITOR
 
 namespace Render
 {
@@ -66,6 +69,13 @@ public:
         cm_count
     };
 
+    enum RaytraceMode
+    {
+        rt_diffuse_gi = 0,
+        rt_specular_gi = 1,
+        rt_count
+    };
+
     static void Init();
 
     static void SetFiltering(uint8_t val);
@@ -73,13 +83,13 @@ public:
 
     static void StartRender(CommandList& commandList, RenderingPipeline::RenderMode mode);
     static ID3D12GraphicsCommandList* StartCompute(ComputeMode mode);
-    static ID3D12GraphicsCommandList5* StartRaytracing();
+    static RaytraceContext StartRaytracing(RaytraceMode mode);
 
     static void RaytraceStartBuild();
     static void RaytraceBuildAs(const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC* bottomLevelAsDes);
     static void RaytraceBuildBarrier(ID3D12Resource* resource);
     static void RaytraceFinishBuild();
-    static void RaytraceSetGeometryParams(std::vector<uint32_t> params);
+    static void RaytraceSetGeometryParams(RaytraceMode mode, std::vector<uint32_t> params);
 
     static constexpr size_t RtxRecordSize = ((D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES + sizeof(uint32_t) - 1) / 32 + 1) * 32;
 
@@ -112,10 +122,11 @@ private:
     static void SetupLightGridShader();
     static void SetupLightingShader();
 
-    static void CreateGlobalRtSignature();
-    static void CreateLocalRtSignature();
-    static void SetupRaytracingPipeline();
-    static void BuildRaytracingShaderTables();
+    static void SetupDiffuseGISignature();
+    static void SetupSpecularGISignature();
+    static void SetupLocalRtSignature();
+    static void SetupRaytracingPipeline(RaytraceMode mode, const uint8_t* code, size_t size, size_t payload);
+    static void BuildRaytracingShaderTables(RaytraceMode mode);
 #endif
 
     static void InitResources();
@@ -133,19 +144,19 @@ private:
     static ComPtr<ID3D12RootSignature> m_computeRootSignature[cm_count];
     static ComPtr<ID3D12PipelineState> m_computePipelineState[cm_count];
 
-    static ComPtr<ID3D12RootSignature> m_dxrGlobalRootSignature;
+    static ComPtr<ID3D12RootSignature> m_dxrGlobalRootSignature[rt_count];
     static ComPtr<ID3D12RootSignature> m_dxrLocalRootSignature;
-    static ComPtr<ID3D12StateObject> m_dxrState;
+    static ComPtr<ID3D12StateObject> m_dxrState[rt_count];
 
     static ComPtr<ID3D12CommandAllocator> m_computeCommandAllocator[cm_count];
     static ComPtr<ID3D12GraphicsCommandList> m_computeCommandList[cm_count];
 
-    static ComPtr<ID3D12CommandAllocator> m_dxrCommandAllocator;
-    static ComPtr<ID3D12GraphicsCommandList5> m_dxrCommandList;
+    static ComPtr<ID3D12CommandAllocator> m_dxrCommandAllocator[rt_count];
+    static ComPtr<ID3D12GraphicsCommandList5> m_dxrCommandList[rt_count];
 
-    static ComPtr<ID3D12Resource> m_missShaderTable;
-    static ComPtr<ID3D12Resource> m_hitGroupShaderTable;
-    static ComPtr<ID3D12Resource> m_rayGenShaderTable;
+    static ComPtr<ID3D12Resource> m_missShaderTable[rt_count];
+    static ComPtr<ID3D12Resource> m_hitGroupShaderTable[rt_count];
+    static ComPtr<ID3D12Resource> m_rayGenShaderTable[rt_count];
 
     static constexpr DXGI_FORMAT DepthFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
     static constexpr DXGI_FORMAT EditorDepthFormat = DXGI_FORMAT_D32_FLOAT;

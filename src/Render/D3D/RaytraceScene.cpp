@@ -400,7 +400,8 @@ void RaytraceScene::build()
         params.insert(params.end(), geometryParams.begin(), geometryParams.end());
     }
 
-    RenderingPipeline::RaytraceSetGeometryParams(params);
+    RenderingPipeline::RaytraceSetGeometryParams(RenderingPipeline::rt_diffuse_gi, params);
+    RenderingPipeline::RaytraceSetGeometryParams(RenderingPipeline::rt_specular_gi, params);
 }
 
 void RaytraceScene::update(ID3D12GraphicsCommandList5* commandList)

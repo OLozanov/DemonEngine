@@ -4,7 +4,6 @@
 #include <wrl.h>
 
 #include "Render/D3D/D3DInstance.h"
-#include "Render/D3D/RenderingPipeline.h"
 #include "Render/D3D/RaytraceScene.h"
 #include "Render/D3D/MemoryBarrier.h"
 
@@ -16,10 +15,17 @@ namespace Render
 class RaytraceContext
 {
     ID3D12GraphicsCommandList5* m_commandList;
+    size_t m_mode;
 
 public:
 
-    RaytraceContext(ID3D12GraphicsCommandList5* commandList) : m_commandList(commandList) {}
+    //static constexpr size_t RtxRecordSize = ((D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES + sizeof(uint32_t) - 1) / 32 + 1) * 32;
+
+    RaytraceContext(ID3D12GraphicsCommandList5* commandList, size_t mode) 
+    : m_commandList(commandList)
+    , m_mode(mode)
+    {
+    }
 
     operator ID3D12GraphicsCommandList* () { return m_commandList; }
 
@@ -77,23 +83,7 @@ public:
         barrier.clear();
     }
 
-    void dispatchRays(UINT width, UINT height)
-    {
-        D3D12_DISPATCH_RAYS_DESC dispatchDesc = {};
-        dispatchDesc.HitGroupTable.StartAddress = RenderingPipeline::m_hitGroupShaderTable->GetGPUVirtualAddress();
-        dispatchDesc.HitGroupTable.SizeInBytes = RenderingPipeline::m_hitGroupShaderTable->GetDesc().Width;
-        dispatchDesc.HitGroupTable.StrideInBytes = RenderingPipeline::RtxRecordSize;
-        dispatchDesc.MissShaderTable.StartAddress = RenderingPipeline::m_missShaderTable->GetGPUVirtualAddress();
-        dispatchDesc.MissShaderTable.SizeInBytes = RenderingPipeline::m_missShaderTable->GetDesc().Width;
-        dispatchDesc.MissShaderTable.StrideInBytes = dispatchDesc.MissShaderTable.SizeInBytes;
-        dispatchDesc.RayGenerationShaderRecord.StartAddress = RenderingPipeline::m_rayGenShaderTable->GetGPUVirtualAddress();
-        dispatchDesc.RayGenerationShaderRecord.SizeInBytes = RenderingPipeline::m_rayGenShaderTable->GetDesc().Width;
-        dispatchDesc.Width = width;
-        dispatchDesc.Height = height;
-        dispatchDesc.Depth = 1;
-
-        m_commandList->DispatchRays(&dispatchDesc);
-    }
+    void dispatchRays(UINT width, UINT height);
 
     void updateScene(RaytraceScene& raytraceScene) 
     {
@@ -101,4 +91,4 @@ public:
     }
 };
 
-} //namespace render
+} //namespace Render
