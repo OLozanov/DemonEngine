@@ -53,6 +53,8 @@ private:
 	std::vector<vec2> m_polygon;
 	std::vector<vec2> m_bottomPoly;
 
+	static constexpr uint16_t MaxHeight = 100;
+
 	static constexpr float DropDownSpeed = 500.0f;
 
 	// Scroll Animation

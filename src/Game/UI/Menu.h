@@ -21,7 +21,7 @@ struct Settings
     bool vsync = false;
     size_t filtering = 0;
 
-    bool gi = true;
+    size_t gi = true;
 
     float volume = 0.5f;
 };
@@ -49,9 +49,7 @@ private:
     Widgets::CheckBox m_vsyncChbox;
     Widgets::ComboBox m_filteringCombo;
     
-    Widgets::CheckBox m_giChbox;
-
-    //void display() { m_canvas.rectangle(m_left, m_top, m_right, m_bottom); }
+    Widgets::ComboBox m_giCombo;
 };
 
 class AudioPanel : public UI::Widget

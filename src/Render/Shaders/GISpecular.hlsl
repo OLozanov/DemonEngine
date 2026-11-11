@@ -178,7 +178,12 @@ void RaygenShader()
     
     float roughness = params[screen_pos].g;
     
-    if (WaveActiveAllTrue(roughness > 0.9)) return;
+    if (WaveActiveAllTrue(roughness > 0.99))
+    {
+        spp[DispatchRaysIndex().xy] = 0;
+        renderTarget[DispatchRaysIndex().xy] = half4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
     
     RayPayload payload = TraceIncidentRays(world_pos, reflvec, roughness);
     
@@ -231,7 +236,7 @@ void RaygenShader()
         if (weight_sum > 0.001)
         {
             weights /= weight_sum;
-            uint sampnum = min(prevspp[round(prev_screen_pos + pixel_offset)] + 1, 15);
+            uint sampnum = min(spp[round(prev_screen_pos + pixel_offset)] + 1, 15);
             
             spp[screen_pos] = sampnum;
 

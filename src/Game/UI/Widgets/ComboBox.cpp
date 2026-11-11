@@ -10,7 +10,7 @@ namespace Widgets
 {
 
 ComboDropDown::ComboDropDown()
-: UI::Widget(nullptr, 0, 0, 20, 100, flag_visible | flag_enabled | flag_clip)
+: UI::Widget(nullptr, 0, 0, 20, MaxHeight, flag_visible | flag_enabled | flag_clip)
 , m_highlight(-1)
 , m_scrollAnimation(this, this, &ComboDropDown::onScrollUpdate)
 , m_dropDownAnimation(nullptr, this, &ComboDropDown::onDropDown)
@@ -170,6 +170,8 @@ void ComboDropDown::Show(ComboBox* owner, int16_t x, int16_t y, uint16_t width, 
 {
     ComboDropDown& DropDownList = GetInstance();
 
+    height = std::min(height, ComboDropDown::MaxHeight);
+
     DropDownList.resize(width, height);
     DropDownList.move(x, y);
     DropDownList.show();
@@ -269,7 +271,7 @@ void ComboBox::onMouseButtonUp(int button, short x, short y)
         if (!m_dropdown)
         {
             screenPos(screenx, screeny);
-            ComboDropDown::Show(this, screenx + m_left + 5, screeny + m_bottom, m_width - 10, 100);
+            ComboDropDown::Show(this, screenx + m_left + 5, screeny + m_bottom, m_width - 10, m_items.size() * 18 + 6);
 
             m_dropdown = true;
         }

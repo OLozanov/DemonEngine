@@ -28,6 +28,13 @@ using Microsoft::WRL::ComPtr;
 
 class SkeletalData;
 
+enum GIMode : uint32_t
+{
+    GINone = 0,
+    GIDiffuse = 1,
+    GIFull = 2
+};
+
 class SceneManager
 {
     struct AmbientParams
@@ -59,7 +66,7 @@ class SceneManager
         vec3 light_flux;
         float pad;
         vec3 ambient_color;
-        uint32_t ambient_buffer;
+        uint32_t giflags;
     };
 
     struct RaytraceConstantBuffer
@@ -103,7 +110,7 @@ public:
 
     void reset();
 
-    void enableGI(bool enable);
+    void setGIMode(size_t mode);
 
     void setWireframeMode(bool wire) { m_wireframe = wire; }
     void setSkybox(const std::string& name);
@@ -182,7 +189,8 @@ private:
     void skyPass();
     void diffuseRaytracePass(RaytraceContext& rc);
     void specularRaytracePass(RaytraceContext& rc);
-    void denoisePass(ComputeContext& context);
+    void diffuseDenoisePass(ComputeContext& context);
+    void specularDenoisePass(ComputeContext& context);
     void diffuseGiPass();
     void specularGiPass();
     void spritePass();
@@ -202,7 +210,8 @@ private:
 
     bool m_wireframe;
 
-    bool m_enableGI;
+    bool m_diffuseGI;
+    bool m_specularGI;
 
     int m_frontBuffer;
 
@@ -295,8 +304,9 @@ private:
     Buffer<uint32_t> m_lightGrid;
 
     // RTX buffers
-    Bitmap m_sppBuffer[2] = { Bitmap(DXGI_FORMAT_R8_UINT, true, true), Bitmap(DXGI_FORMAT_R8_UINT, true, true) };
+    Bitmap m_sppBuffer[3] = { Bitmap(DXGI_FORMAT_R8_UINT, true, true), Bitmap(DXGI_FORMAT_R8_UINT, true, true), Bitmap(DXGI_FORMAT_R8_UINT, true, true) };
     Bitmap m_ambientBuffer[2] = { Bitmap(DXGI_FORMAT_R16G16B16A16_FLOAT, true, true), Bitmap(DXGI_FORMAT_R16G16B16A16_FLOAT, true, true) };
+    Bitmap m_specularBuffer[2] = { Bitmap(DXGI_FORMAT_R16G16B16A16_FLOAT, true, true), Bitmap(DXGI_FORMAT_R16G16B16A16_FLOAT, true, true) };
 
     Bitmap m_background { DXGI_FORMAT_R16G16B16A16_FLOAT };
 

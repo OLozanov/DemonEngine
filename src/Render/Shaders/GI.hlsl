@@ -128,13 +128,12 @@ float3 TraceIncidentRays(in float3 pos, in float3 normal)
     //dir.z = sqrt(1.0 - dir.x * dir.x - dir.y * dir.y);
 
     noiseValue = frac(noiseValue + 0.61803398875 * (cb.frame % 64));
-
-    float ang = noiseValue.x * 2.0 * 3.14;
-    float len = noiseValue.y;
-
-    dir.x = cos(ang) * len;
-    dir.y = sin(ang) * len;
-    dir.z = sqrt(1.0 - len * len);
+   
+    dir.x = sqrt(noiseValue[0]) * cos(6.28 * noiseValue[1]);
+    dir.y = sqrt(noiseValue[0]) * sin(6.28 * noiseValue[1]);
+    dir.z = sqrt(1.0 - noiseValue[0]);
+    
+    dir = normalize(dir);
 
     RayPayload payload = { float3(0, 0, 0) };
 

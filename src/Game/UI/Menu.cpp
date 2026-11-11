@@ -25,7 +25,7 @@ VideoPanel::VideoPanel(UI::Widget* parent, Settings& settings, uint16_t x, uint1
 , m_windowedChbox(this, 120, 60)
 , m_vsyncChbox(this, 120, 90)
 , m_filteringCombo(this, 112, 120, 130, UI::Widget::Alignment::Left)
-, m_giChbox(this, 120, 160)
+, m_giCombo(this, 120, 160, 100, UI::Widget::Alignment::Left)
 {
     Render::GpuInstance& renderApi = Render::GpuInstance::GetInstance();
 
@@ -64,13 +64,17 @@ VideoPanel::VideoPanel(UI::Widget* parent, Settings& settings, uint16_t x, uint1
     m_windowedChbox.setValue(true);
     m_filteringCombo.selectItem(0);
 
+    m_giCombo.addItem("Disabled");
+    m_giCombo.addItem("Diffuse");
+    m_giCombo.addItem("Full");
+
     if (!renderApi.rtxSupport())
     {
-        m_giChbox.disable();
-        m_giChbox.setValue(false);
+        m_giCombo.disable();
+        m_giCombo.selectItem(0);
     }
     else
-        m_giChbox.setValue(true);
+        m_giCombo.selectItem(1);
 
     m_resolutionCombo.OnChange.bind([this](size_t index) {
 
@@ -92,10 +96,10 @@ VideoPanel::VideoPanel(UI::Widget* parent, Settings& settings, uint16_t x, uint1
         m_warningLabel.show();
     });
 
-    m_giChbox.OnChange.bind([this](bool enable) {
-        Render::SceneManager::GetInstance().enableGI(enable);
+    m_giCombo.OnChange.bind([this](size_t index) {
+        Render::SceneManager::GetInstance().setGIMode(index);
 
-        m_settings.gi = enable;
+        m_settings.gi = index;
     });
 }
 
@@ -105,7 +109,7 @@ void VideoPanel::update()
     m_windowedChbox.setValue(!m_settings.fullscreen);
     m_vsyncChbox.setValue(m_settings.vsync);
     m_filteringCombo.setItem(m_settings.filtering);
-    m_giChbox.setValue(m_settings.gi);
+    m_giCombo.setItem(m_settings.gi);
 
     refresh();
 }

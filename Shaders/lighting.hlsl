@@ -14,7 +14,7 @@ cbuffer LightingConstantBuffer : register(b0)
     bool enable_dir_light;
     float3 light_flux;
     float3 ambient_color;
-    bool ambient_buffer;
+    uint gimode;
 };
 
 cbuffer ShadowConstantBuffer : register(b1)
@@ -36,10 +36,11 @@ Texture2D parameters : register(t5);
 Texture2D depth : register(t6);
 
 Texture2D ambient : register(t7);
+Texture2D specular : register(t8);
 
-Texture2DArray shadow : register(t8);
-TextureCube omni_shadow[] : register(t9);
-Texture2D spot_shadow[] : register(t0, space1);
+Texture2DArray shadow : register(t9);
+TextureCube omni_shadow[] : register(t0, space1);
+Texture2D spot_shadow[] : register(t0, space2);
 
 float ExtractZCoord(float d)
 {
@@ -76,7 +77,7 @@ void CSMain(uint3 Gid : SV_GroupID, uint3 DTid : SV_DispatchThreadID, uint3 GTid
 	float3 eyeVec = normalize(-clip_vec);
     
     //
-    float3 ambcolor = ambient_buffer ? ambient[DTid.xy] + 0.005 : ambient_color;
+    float3 ambcolor = gimode ? ambient[DTid.xy] + 0.005 : ambient_color;
     float3 color = ambcolor * diffuse_color;
     
     if (enable_dir_light)
@@ -147,6 +148,16 @@ void CSMain(uint3 Gid : SV_GroupID, uint3 DTid : SV_DispatchThreadID, uint3 GTid
         float3 radiance = spot_lights[id].flux*att*shad*4;
         color += BRDF(norm, ldir, eyeVec, diffuse_color, radiance, params[1], params[0]);
     }
+	
+	if (gimode == 3)
+	{
+	    float3 f0 = 0.04;
+		float3 fresnel = FresnelSchlick(max(0.0, dot(eyeVec, norm)), f0);
+	
+		float3 kS = fresnel * (1.0 - max(params[1] - 0.9, 0.0) * 10.0);
+	
+		color += kS * specular[DTid.xy];
+	}
     
     float luminance = params[2];    
     color = max(diffuse_color * luminance, color);

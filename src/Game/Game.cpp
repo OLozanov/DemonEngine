@@ -162,7 +162,7 @@ void Game::loadSettings()
     Render::RenderingPipeline::SetFiltering(settings.filtering);
 
     AudioManager::GetInstance().setVolume(settings.volume);
-    m_sceneManager.enableGI(settings.gi);
+    m_sceneManager.setGIMode(settings.gi);
 
     App::Resize(settings.resolution);
     if (settings.fullscreen) App::ToggleFullscreen();
