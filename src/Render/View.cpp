@@ -290,6 +290,7 @@ void View::markZoneVis(const Zone& zone)
         for (const DisplayBlock& block : obj->displayData())
         {
             if (block.type == DisplayBlock::display_regular) m_displayList[DisplayRegular].push_back(&block);
+            if (block.type == DisplayBlock::display_layered) m_displayList[DisplayLayered].push_back(&block);
         }
     }
 }
@@ -562,6 +563,7 @@ void View::updateVisibility(const vec3& pos, uint64_t frame)
 
     if(m_flags & ViewLeafs) m_visLeaves.clear();
     m_displayList[DisplayRegular].clear();
+    m_displayList[DisplayLayered].clear();
     m_displayList[DisplayEmissive].clear();
     m_displayList[DisplayTransparent].clear();
 
@@ -660,6 +662,7 @@ void View::directionalVisibility(const vec3& dir, uint64_t frame)
     m_visLeaves.clear();
 
     m_displayList[DisplayRegular].clear();
+    m_displayList[DisplayLayered].clear();
     m_global.displayData.clear();
 
     m_global.vertexData = m_world.vertexData();

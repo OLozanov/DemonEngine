@@ -266,11 +266,7 @@ void CommandList::drawSimple(const DisplayBlock& block, const mat4& mat)
         if (data->material != material)
         {
             material = data->material;
-
-            m_commandList->SetGraphicsRoot32BitConstants(2, 4, &material->color, 0);
-
-            UINT diffuse = material->maps[Material::map_diffuse];
-            m_commandList->SetGraphicsRootDescriptorTable(3, d3dInstance.GpuDescriptor(diffuse));
+            m_commandList->SetGraphicsRoot32BitConstants(2, 1, &material->id, 0);
         }
 
         if (block.indexData)
@@ -403,11 +399,7 @@ void CommandList::drawSimple(const DisplayList& displayList)
             if (data->material != material)
             {
                 material = data->material;
-
-                m_commandList->SetGraphicsRoot32BitConstants(2, 4, &material->color, 0);
-
-                UINT diffuse = material->maps[Material::map_diffuse];
-                m_commandList->SetGraphicsRootDescriptorTable(3, d3dInstance.GpuDescriptor(diffuse));
+                m_commandList->SetGraphicsRoot32BitConstants(2, 1, &material->id, 0);
             }
 
             if (block->indexData)

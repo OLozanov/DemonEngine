@@ -701,6 +701,9 @@ void SceneManager::forwardPass()
 
     m_commandList.setTopology(topology_trianglelist);
 
+    m_commandList.bindBuffer(3, ResourceManager::MaterialHeap());
+    m_commandList.bind(4, 0);
+
     if (!m_mainView.displayList(View::DisplayEmissive).empty()) m_commandList.drawSimple(m_mainView.displayList(View::DisplayEmissive));
 
     mat4 overlayMat = m_camera.viewMat().inverse();
@@ -788,7 +791,7 @@ void SceneManager::drawDirectionalShadow(CommandList& commandList, const View& s
     commandList.setTopology(topology_trianglelist);
 
     commandList.drawDepth(m_dirLightView.displayList(View::DisplayRegular));
-    //commandList.drawDepth(m_dirLightView.displayList(View::DisplayLayered));
+    commandList.drawDepth(m_dirLightView.displayList(View::DisplayLayered));
 
     commandList.setDefaultViewport();
 }
@@ -1319,6 +1322,7 @@ void SceneManager::wireframePass()
 
     m_commandList.setTopology(topology_trianglelist);
     m_commandList.drawColor(m_mainView.displayList(View::DisplayRegular));
+    m_commandList.drawColor(m_mainView.displayList(View::DisplayLayered));
 
     // Draw portals
     static const mat4 PortalMat = {};

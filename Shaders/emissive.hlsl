@@ -1,3 +1,5 @@
+#include "material.hlsl"
+
 cbuffer SceneConstantBuffer : register(b0)
 {
     float4x4 projViewMat;
@@ -9,9 +11,9 @@ cbuffer ObjectConstantBuffer : register(b1)
     float4x4 modelMat;
 };
 
-cbuffer ParamsConstantBuffer : register(b2)
+cbuffer MaterialConstantBuffer : register(b2)
 {
-    float4 colorAlpha;
+    uint matid;
 };
 
 struct PSInput
@@ -20,7 +22,9 @@ struct PSInput
     float2 tcoord : TEXCOORD;
 };
 
-Texture2D image : register(t0);
+StructuredBuffer<Material> materials : register(t0);
+Texture2D image[] : register(t1);
+
 SamplerState g_sampler : register(s0);
 
 PSInput VSMain(float4 position : POSITION, float2 tcoord : TEXCOORD)
@@ -35,13 +39,13 @@ PSInput VSMain(float4 position : POSITION, float2 tcoord : TEXCOORD)
 
 float4 PSMain(PSInput input) : SV_TARGET
 {
-    float4 texel = image.Sample(g_sampler, input.tcoord);
-    
-    if (texel.w < 0.01)
+	float4 color = materials[matid].color;
+
+	if (materials[matid].diffuse_map != InvalidImage)
+		color *= image[materials[matid].diffuse_map].Sample(g_sampler, input.tcoord);
+
+    if (color.w < 0.01)
         discard;
-    
-    float3 color = pow(texel.xyz * colorAlpha.xyz, 2.2);
-    float alpha = texel.w * colorAlpha.w;
-    
-    return float4(color, alpha);
+
+    return float4(pow(color.xyz, 2.2), color.w);
 }
