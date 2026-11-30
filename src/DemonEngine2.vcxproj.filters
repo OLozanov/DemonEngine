@@ -66,6 +66,9 @@
     <Filter Include="Source\Game\Camera">
       <UniqueIdentifier>{855f1b8a-6234-4e29-8858-a277b1c71514}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\System\Win32">
+      <UniqueIdentifier>{ce23c7e3-71a8-4c27-a019-dc9f7ff0dfb5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="math\Matrix.cpp">
@@ -355,6 +358,15 @@
     </ClCompile>
     <ClCompile Include="Render\D3D\RaytraceContext.cpp">
       <Filter>Source\Render\D3D</Filter>
+    </ClCompile>
+    <ClCompile Include="Resources\Package.cpp">
+      <Filter>Source\Resources</Filter>
+    </ClCompile>
+    <ClCompile Include="Resources\ResourceFile.cpp">
+      <Filter>Source\Resources</Filter>
+    </ClCompile>
+    <ClCompile Include="System\Win32\FileMapping.cpp">
+      <Filter>Source\System\Win32</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -772,6 +784,15 @@
     </ClInclude>
     <ClInclude Include="UI\Path.h">
       <Filter>Source\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Resources\Package.h">
+      <Filter>Source\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Resources\ResourceFile.h">
+      <Filter>Source\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="System\Win32\FileMapping.h">
+      <Filter>Source\System\Win32</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

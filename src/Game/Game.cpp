@@ -51,6 +51,8 @@ Game::Game()
 , m_cameraMode(CameraMode::FirstPerson)
 , m_medkitSound(ResourceManager::GetSound("Items/medkit_pickup.wav"))
 {
+    ResourceManager::SetDataPath("./");
+
     loadSettings();
     Win32App::InitSubsytems();
 

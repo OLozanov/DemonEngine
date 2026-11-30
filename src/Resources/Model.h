@@ -13,6 +13,8 @@
 
 using FaceBuffer = Render::Buffer<MaterialId>;
 
+class ResourceFile;
+
 struct MshHeader
 {
     uint32_t signature;
@@ -90,7 +92,8 @@ public:
 public:
 
     ~Model();
-    static Model* LoadModel(const char* name);
+    static Model* GetDefaultModel();
+    static Model* LoadModel(ResourceFile& file);
 
     const std::vector<Render::Vertex>& vertices() const { return m_vertices; }
     const std::vector<Render::IndexType>& indices() const { return m_indices; }

@@ -7,6 +7,9 @@ using BufferAddress = D3D12_GPU_VIRTUAL_ADDRESS;
 
 #endif
 
+#include "Resources/Package.h"
+#include "Resources/ResourceFile.h"
+
 #include "Resources/Image.h"
 #include "Resources/Material.h"
 #include "Resources/Model.h"
@@ -27,6 +30,9 @@ class Lexer;
 class ResourceManager
 {
 private:
+    static std::vector<std::string> m_dataPaths;
+    static std::vector<Package> m_packages;
+
     static HashMap<Image> m_images;
     static HashMap<Material> m_materials;
     static HashMap<Model> m_models;
@@ -50,6 +56,8 @@ private:
 
     static uint32_t FindGiType(const std::string& type);
 
+    static ResourceFile* OpenFile(std::string& name);
+
     static bool LoadMaterialMap(Lexer& lexer, Material* material, uint32_t mapn);
     static bool ReadParam(Lexer& lexer, float& param);
     static bool ReadString(Lexer& lexer, std::string& str);
@@ -62,7 +70,6 @@ private:
     friend AnimatedMap;
 
 public:
-
     static void AnimateMaps(float dt);
 
     static Image* GetImage(const std::string& name);
@@ -77,4 +84,6 @@ public:
     static BufferAddress MaterialHeap() { return m_materialHeap; }
 
     static void Cleanup();
+
+    static void SetDataPath(const std::string& path);
 };

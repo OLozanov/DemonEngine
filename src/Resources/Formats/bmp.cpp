@@ -1,55 +1,38 @@
 #include "bmp.h"
 
 #include "Resources/Image.h"
+#include "Resources/ResourceFile.h"
 #include <iostream>
 
 #include <algorithm>
+#include <memory>
 
 #undef min
 
-Image* LoadBmp(const char* fname)
+Image* LoadBmp(ResourceFile& file)
 {
-	FILE* file;
-
-	//Open file
-	errno_t error = fopen_s(&file, fname, "rb");
-
-	if (error)
-	{
-		std::cout << "Can't open file " << fname << std::endl;
-		return nullptr;
-	}
-
 	BmpFileHeader fileHeader;
 	BmpInfoHeader infoHeader;
 
-	fread(&fileHeader, sizeof(BmpFileHeader), 1, file);
+	file.read(&fileHeader, sizeof(BmpFileHeader), 1);
 	if (fileHeader.type != 0x4d42)
 	{
 		std::cout << "LoadBMP: incorrect header type" << std::endl;
-		fclose(file);
-
 		return nullptr;
 	}
 
 	size_t infoSz = fileHeader.offBits - sizeof(BmpFileHeader);
 
-	fread(&infoHeader, std::min(infoSz, sizeof(BmpInfoHeader)), 1, file);
+	file.read(&infoHeader, std::min(infoSz, sizeof(BmpInfoHeader)), 1);
 
-	if (infoSz > sizeof(BmpInfoHeader)) fseek(file, fileHeader.offBits, SEEK_SET);
+	if (infoSz > sizeof(BmpInfoHeader)) file.move(fileHeader.offBits);
 
 	if (infoHeader.bitCount != 32 && infoHeader.bitCount != 24)
-	{
-		fclose(file);
 		return nullptr;
-	}
 
 	if (infoHeader.compression != BmpCompression::RGB && 
 		infoHeader.compression != BmpCompression::BITFIELDS)
-	{
-		fclose(file);
 		return nullptr;
-	}
 
 	Image* img = new Image;
 
@@ -72,17 +55,11 @@ Image* LoadBmp(const char* fname)
 	img->size[0] = size;
 
 	if (infoHeader.bitCount == 32)
-	{
-		fread(img->data[0], 1, size, file);
-	}
+		file.read(img->data[0], 1, size);
 	else
-	{
-		for (size_t i = 0; i < infoHeader.width * infoHeader.height; i++) fread(img->data[0] + i * 4, 3, 1, file);
-	}
+		for (size_t i = 0; i < infoHeader.width * infoHeader.height; i++) file.read(img->data[0] + i * 4, 3, 1);
 
 	BuildMipMaps(img);
-
-	fclose(file);
 
 	return img;
 }

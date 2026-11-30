@@ -96,16 +96,17 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>RENDER_D3D;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir);C:\Libs\zlib-1.4</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;%(AdditionalDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;libz.lib;User32.lib;Gdi32.lib;Kernel32.lib</AdditionalDependencies>
       <OutputFile>..\$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalLibraryDirectories>C:\Libs\zlib-build\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -116,7 +117,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>RENDER_D3D;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir);C:\Libs\zlib-1.4</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
     </ClCompile>
@@ -125,9 +126,10 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;%(AdditionalDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;libz.lib;User32.lib;Gdi32.lib;Kernel32.lib</AdditionalDependencies>
       <OutputFile>..\$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalLibraryDirectories>C:\Libs\zlib-build\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -136,16 +138,17 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>RENDER_D3D;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir);C:\Libs\zlib-1.4</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;libz.lib;User32.lib;Gdi32.lib;Kernel32.lib</AdditionalDependencies>
       <OutputFile>..\$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalLibraryDirectories>C:\Libs\zlib-build\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -156,7 +159,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>RENDER_D3D;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir);C:\Libs\zlib-1.4</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
     </ClCompile>
@@ -165,9 +168,10 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;dxcompiler.lib;dxguid.lib;Xaudio2.lib;Winmm.lib;libz.lib;User32.lib;Gdi32.lib;Kernel32.lib</AdditionalDependencies>
       <OutputFile>..\$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalOptions>/VERBOSE %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalLibraryDirectories>C:\Libs\zlib-build\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -253,11 +257,14 @@
     <ClCompile Include="Resources\Formats\wav.cpp" />
     <ClCompile Include="Resources\Image.cpp" />
     <ClCompile Include="Resources\Model.cpp" />
+    <ClCompile Include="Resources\Package.cpp" />
+    <ClCompile Include="Resources\ResourceFile.cpp" />
     <ClCompile Include="Resources\Resources.cpp" />
     <ClCompile Include="System\AudioManager.cpp" />
     <ClCompile Include="System\main.cpp" />
     <ClCompile Include="System\Timer.cpp" />
     <ClCompile Include="System\Win32App.cpp" />
+    <ClCompile Include="System\Win32\FileMapping.cpp" />
     <ClCompile Include="UI\Animation.cpp" />
     <ClCompile Include="UI\Canvas.cpp" />
     <ClCompile Include="UI\D3D\UiRenderer.cpp" />
@@ -380,7 +387,9 @@
     <ClInclude Include="Resources\HashMap.h" />
     <ClInclude Include="Resources\Material.h" />
     <ClInclude Include="Resources\Model.h" />
+    <ClInclude Include="Resources\Package.h" />
     <ClInclude Include="Resources\Resource.h" />
+    <ClInclude Include="Resources\ResourceFile.h" />
     <ClInclude Include="Resources\Resources.h" />
     <ClInclude Include="Resources\Image.h" />
     <ClInclude Include="Resources\Sound.h" />
@@ -390,6 +399,7 @@
     <ClInclude Include="System\Sync.h" />
     <ClInclude Include="System\Timer.h" />
     <ClInclude Include="System\Win32App.h" />
+    <ClInclude Include="System\Win32\FileMapping.h" />
     <ClInclude Include="UI\Animation.h" />
     <ClInclude Include="UI\Canvas.h" />
     <ClInclude Include="UI\D3D\UiRenderer.h" />

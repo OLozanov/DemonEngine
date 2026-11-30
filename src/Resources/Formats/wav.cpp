@@ -1,5 +1,6 @@
 #include "Formats.h"
 #include "Resources/Sound.h"
+#include "Resources/ResourceFile.h"
 #include "System/AudioManager.h"
 
 #include "math/constants.h"
@@ -71,7 +72,7 @@ void mergestereo(std::vector<int16_t>& src)
     std::swap(dst, src);
 }
 
-void readData(std::vector<int16_t>& out, int size, int bps, FILE* file)
+void readData(std::vector<int16_t>& out, int size, int bps, ResourceFile& file)
 {
     for (int i = 0; i < size; i++)
     {
@@ -80,7 +81,7 @@ void readData(std::vector<int16_t>& out, int size, int bps, FILE* file)
 
         for (int b = 0; b < bps; b++)
         {
-            fread(&byte, sizeof(uint8_t), 1, file);
+            file.read(&byte, sizeof(uint8_t), 1);
 
             value |= byte;
             value = value << 8;
@@ -90,19 +91,12 @@ void readData(std::vector<int16_t>& out, int size, int bps, FILE* file)
     }
 }
 
-Sound* LoadWav(const std::string& fname)
+Sound* LoadWav(ResourceFile& file)
 {
-    FILE* file;
-
     constexpr uint32_t Riff = 'FFIR';
     constexpr uint32_t Data = 'atad';
     constexpr uint32_t Fmt = ' tmf';
     constexpr uint32_t Wave = 'EVAW';
-
-    errno_t error = fopen_s(&file, fname.c_str(), "rb");
-
-    if (error)
-        return nullptr;
 
     Sound* sound = nullptr;
 
@@ -112,25 +106,25 @@ Sound* LoadWav(const std::string& fname)
     uint32_t fileType;
     uint32_t chunkId;
 
-    while (fread(&chunkId, sizeof(uint32_t), 1, file))
+    while (file.read(&chunkId, sizeof(uint32_t), 1))
     {
         uint32_t size;
 
-        fread(&size, sizeof(uint32_t), 1, file);
+        file.read(&size, sizeof(uint32_t), 1);
 
         switch (chunkId)
         {
         case Riff:
-            fread(&fileType, sizeof(uint32_t), 1, file);
+            file.read(&fileType, sizeof(uint32_t), 1);
         break;
         case Fmt:
-            fread(&waveformat, sizeof(WaveFormat), 1, file);
+            file.read(&waveformat, sizeof(WaveFormat), 1);
         break;
         case Data:
             if (waveformat.bitsPerSample == 16)
             {
                 data.resize(ceil(size / 2));
-                fread(data.data(), sizeof(uint8_t), size, file);
+                file.read(data.data(), sizeof(uint8_t), size);
             }
             else
             {
@@ -141,7 +135,7 @@ Sound* LoadWav(const std::string& fname)
             }
         break;
         default:
-            fseek(file, size, SEEK_CUR);
+            file.move(size, ResourceFile::Cur);
         }
     }
 
@@ -157,8 +151,6 @@ Sound* LoadWav(const std::string& fname)
         else
             resample(sound->samples, data, waveformat.samplesPerSec);
     }
-
-    fclose(file);
 
     return sound;
 }

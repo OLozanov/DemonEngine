@@ -1,38 +1,25 @@
 #include "tga.h"
 #include "Formats.h"
 #include "Resources/Image.h"
+#include "Resources/ResourceFile.h"
 
 #include "stdio.h"
 #include "string.h"
 
 #include <iostream>
 
-Image* LoadTga(const char* fname)
+Image* LoadTga(ResourceFile& file)
 {
-    FILE* file;
-
-    //Open file
-    errno_t error = fopen_s(&file, fname, "rb");
-
-    if (error)
-    {
-        std::cout << "Can't open file " << fname << std::endl;
-        return nullptr;
-    }
-
     Image* img = nullptr;
 
     TgaHeader header;
 
-    fread(&header, sizeof(TgaHeader), 1, file);
+    file.read(&header, sizeof(TgaHeader), 1);
 
     if (header.dataType == TgaDataType::Rgb)
     {
         if (header.bitsPerPixel != 32 && header.bitsPerPixel != 24)
-        {
-            fclose(file);
             return nullptr;
-        }
 
         img = new Image;
 
@@ -58,19 +45,17 @@ Image* LoadTga(const char* fname)
 
         img->data[0] = new uint8_t[size];
 
-        if (header.idLength) fseek(file, header.idLength, SEEK_CUR);
+        if (header.idLength) file.move(header.idLength, ResourceFile::Cur);
 
         if (header.bitsPerPixel == 32)
         {
-            fread(img->data[0], 1, size, file);
+            file.read(img->data[0], 1, size);
         }
         else
         {
-            for (size_t i = 0; i < header.width * header.height; i++) fread(img->data[0] + i * 4, 3, 1, file);
+            for (size_t i = 0; i < header.width * header.height; i++) file.read(img->data[0] + i * 4, 3, 1);
         }
     }
-
-    fclose(file);
 
     return img;
 }

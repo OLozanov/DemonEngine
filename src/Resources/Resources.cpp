@@ -5,7 +5,11 @@
 #include "Utils/Lexer.h"
 #include "Render/Render.h"
 
+#include <filesystem>
 #include <iostream>
+
+std::vector<std::string> ResourceManager::m_dataPaths;
+std::vector<Package> ResourceManager::m_packages;
 
 HashMap<Image> ResourceManager::m_images;
 HashMap<Material> ResourceManager::m_materials;
@@ -95,9 +99,11 @@ Image* ResourceManager::GetImage(const std::string& name)
 
         image = nullptr;
 
-        if (extension == "bmp") image = LoadBmp(path.c_str());
-        if (extension == "tga") image = LoadTga(path.c_str());
-        if (extension == "dds") image = LoadDds(path.c_str());
+        std::unique_ptr<ResourceFile> file = nullptr;
+
+        if (extension == "bmp") { file.reset(OpenFile(path)); image = LoadBmp(*file); }
+        if (extension == "tga") { file.reset(OpenFile(path)); image = LoadTga(*file); }
+        if (extension == "dds") { file.reset(OpenFile(path)); image = LoadDds(*file); }
 
         if (image)
         {
@@ -240,7 +246,8 @@ Material* ResourceManager::GetMaterial(const std::string& name)
 
         try
         {
-            Lexer lexer(filename);
+            ResourceFile* file = OpenFile(filename);
+            Lexer lexer(file);
 
             if (!lexer.match(Lexer::lex_id, "material")) return nullptr;
             if (!lexer.match(Lexer::lex_blopen)) return nullptr;
@@ -335,9 +342,17 @@ Model* ResourceManager::GetModel(const std::string& name)
 
     if (!model)
     {
-        std::string path = std::string("Models\\") + name;
-        model = Model::LoadModel(path.c_str());
-        m_models.add(name, model);
+        std::string path = std::string("Models/") + name;
+        
+        std::unique_ptr<ResourceFile> file(OpenFile(path));
+
+        if (file)
+        {
+            model = Model::LoadModel(*file);
+            m_models.add(name, model);
+        }
+        else
+            model = Model::GetDefaultModel();
     }
 
     return model;
@@ -354,7 +369,12 @@ Sound* ResourceManager::GetSound(const std::string& name)
         size_t extpos = path.find_last_of('.');
         std::string extension = extpos != path.npos ? path.substr(++extpos) : "";
 
-        if (extension == "wav") sound = LoadWav(path.c_str());
+        if (extension == "wav")
+        {
+            std::unique_ptr<ResourceFile> file(OpenFile(path));
+
+            if (file) sound = LoadWav(*file);
+        }
     }
 
     return sound;
@@ -389,4 +409,46 @@ void ResourceManager::Cleanup()
     m_materials.cleanup();
     m_images.cleanup();
     m_sounds.cleanup();
+}
+
+void ResourceManager::SetDataPath(const std::string& path)
+{
+    m_dataPaths.push_back(path);
+
+    for (const auto& entry : std::filesystem::directory_iterator(path))
+    {
+        if (!entry.is_regular_file()) continue;
+
+        auto ext = entry.path().extension();
+        
+        if (ext == ".pkg")
+        {
+            std::string fname = entry.path().string();
+            m_packages.emplace_back(fname);
+        }
+    }
+}
+
+ResourceFile* ResourceManager::OpenFile(std::string& name)
+{
+    for (Package& package : m_packages)
+    {
+        Package::FileId fileId = package.find(name);
+
+        if (fileId != Package::InvalidFileId)
+            return package.open(fileId);
+    }
+
+    FILE* file;
+
+    //Open file
+    errno_t error = fopen_s(&file, name.c_str(), "rb");
+
+    if (error)
+    {
+        std::cout << "Can't open file " << name << std::endl;
+        return nullptr;
+    }
+
+    return new DiskFile(file);
 }

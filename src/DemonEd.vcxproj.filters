@@ -47,6 +47,12 @@
     <Filter Include="Source\Editor\View">
       <UniqueIdentifier>{a086d1fb-196b-47fd-af8d-da5fa7e0b024}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\System">
+      <UniqueIdentifier>{112345de-10ae-4dc1-a405-cd120a97a129}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\System\Win32">
+      <UniqueIdentifier>{01aa4230-bb0a-4e80-b578-3399fbff7ef0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Editor\EditorApp.cpp">
@@ -273,6 +279,15 @@
     </ClCompile>
     <ClCompile Include="Editor\Objects\ZoneInfo.cpp">
       <Filter>Source\Editor\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Resources\Package.cpp">
+      <Filter>Source\Resources</Filter>
+    </ClCompile>
+    <ClCompile Include="Resources\ResourceFile.cpp">
+      <Filter>Source\Resources</Filter>
+    </ClCompile>
+    <ClCompile Include="System\Win32\FileMapping.cpp">
+      <Filter>Source\System\Win32</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -560,6 +575,15 @@
     </ClInclude>
     <ClInclude Include="Editor\Objects\ZoneInfo.h">
       <Filter>Source\Editor\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Resources\Package.h">
+      <Filter>Source\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Resources\ResourceFile.h">
+      <Filter>Source\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="System\Win32\FileMapping.h">
+      <Filter>Source\System\Win32</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

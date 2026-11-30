@@ -9,8 +9,6 @@
 
 #include "math/math3d.h"
 
-#undef EDITOR
-
 namespace Render
 {
 

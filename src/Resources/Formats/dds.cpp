@@ -1,42 +1,31 @@
 #include "dds.h"
 #include "Formats.h"
 #include "Resources/Image.h"
+#include "Resources/ResourceFile.h"
 
 #include "stdio.h"
 #include "string.h"
 
 #include <iostream>
 
-Image * LoadDds(const char * fname)
+Image * LoadDds(ResourceFile& file)
 {
-    FILE 	*file;
-    char 	sig[4];		//signature
-
-    //Open file
-    errno_t error = fopen_s(&file, fname, "rb");
-    
-    if(error)
-    {
-        std::cout << "Can't open file " << fname << std::endl;
-        return nullptr;
-    }
+    char sig[4]; //signature
 
     //Read DDS signature
-    fread(sig, 1, 4, file);
+    file.read(sig, 1, 4);
+
     if(strncmp(sig, "DDS ", 4) )
-    {
-        fclose(file);
         return nullptr;
-    }
 
     Image * img = new Image;
 
     //Read header
     DDS_HEADER header;
-    fread(&header, sizeof(DDS_HEADER), 1, file);
+    file.read(&header, sizeof(DDS_HEADER), 1);
 
     //Volume texture?
-    if( (header.dwCaps2 & DDSF_VOLUME) && (header.dwDepth > 0) ) img->depth = header.dwDepth;
+    if((header.dwCaps2 & DDSF_VOLUME) && (header.dwDepth > 0)) img->depth = header.dwDepth;
     else img->depth = 1;
 
     img->width  = header.dwWidth;
@@ -59,10 +48,7 @@ Image * LoadDds(const char * fname)
         if (header.dwCaps2 & DDSF_CUBEMAP_NEGATIVEZ) img->faces++;
 
         if( (img->faces != 6) || (img->width != img->height) )
-        {
-            fclose(file);
             return nullptr;
-        }
 
     } else img->faces = 1;
 
@@ -209,7 +195,6 @@ Image * LoadDds(const char * fname)
             case FOURCC_G32R32F:
                 //these are unsupported for now
             default:
-                fclose(file);
                 return nullptr;
         }
     }
@@ -240,10 +225,7 @@ Image * LoadDds(const char * fname)
         elemsz = 1;
     }
     else
-    {
-        fclose(file);
         return nullptr;
-    }
 
     img->elemsz = elemsz;
 
@@ -285,11 +267,11 @@ Image * LoadDds(const char * fname)
                     for (int i = 0; i < bw; i++)
                     {
                         size_t offset = (k * bw + i) * img->elemsz;
-                        fread(img->data[ind] + offset, elemsz, 1, file);
+                        file.read(img->data[ind] + offset, elemsz, 1);
                     }
                 }
             
-            } else fread(img->data[ind], size, 1, file);
+            } else file.read(img->data[ind], size, 1);
 
             //Reduce MipMap size
             w = w >> 1;
@@ -301,10 +283,7 @@ Image * LoadDds(const char * fname)
 
             ind++;
         }
-
     }
-
-    fclose(file);
 
     return img;
 }

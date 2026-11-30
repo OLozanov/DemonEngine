@@ -1,18 +1,21 @@
 #include "Lexer.h"
-#include <stdexcept>
 
-Lexer::Lexer(const std::string& filename)
-: m_state(State::st_start)
+#include "Resources/ResourceFile.h"
+
+Lexer::Lexer(const std::string& file)
+: m_file(new DiskFile(file))
+, m_state(State::st_start)
 , m_fptr(BufferSize)
 , m_line(0)
 {
-    errno_t error = fopen_s(&m_file, filename.c_str(), "rb");
-    if (error) throw std::runtime_error("Can't open file.");
 }
 
-Lexer::~Lexer()
+Lexer::Lexer(ResourceFile* file)
+: m_file(file)
+, m_state(State::st_start)
+, m_fptr(BufferSize)
+, m_line(0)
 {
-    fclose(m_file);
 }
 
 Lexer::Token Lexer::read()
@@ -23,7 +26,7 @@ Lexer::Token Lexer::read()
     {
         if (m_fptr == BufferSize)
         {
-            m_bnum = fread(m_fbuffer, 1, BufferSize, m_file);
+            m_bnum = m_file->read(m_fbuffer, 1, BufferSize);
             m_fptr = 0;
         }
 

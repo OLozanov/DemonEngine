@@ -1,7 +1,9 @@
 #pragma once
 
 #include <string>
-#include "stdio.h"
+#include <memory>
+
+class ResourceFile;
 
 class Lexer
 {
@@ -46,7 +48,7 @@ public:
 private:
     static const size_t BufferSize = 16;
 
-    FILE* m_file = nullptr;
+    std::unique_ptr<ResourceFile> m_file;
 
     State m_state;
     std::string m_tokenString;
@@ -58,8 +60,8 @@ private:
     unsigned int m_line;
 
 public:
-    Lexer(const std::string& filename);
-    ~Lexer();
+    Lexer(const std::string& file);
+    Lexer(ResourceFile* file);
 
     Token read();
     bool match(Token token);

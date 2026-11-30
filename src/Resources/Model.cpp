@@ -38,6 +38,8 @@ Model* Model::DefaultModel()
     model->m_vertexBuffer.setData(model->m_vertices.data(), model->m_vertices.size());
     model->m_indexBuffer.setData(model->m_indices.data(), model->m_indices.size());
 
+    model->addReference();  // Prevent deleting default model
+
     return model;
 }
 
@@ -45,31 +47,20 @@ Model::~Model()
 {
 }
 
-Model* Model::LoadModel(const char* name)
+Model* Model::GetDefaultModel()
 {
-    FILE* file;
+    static Model* defaultModel(DefaultModel());
 
-    //Open file
-    errno_t error = fopen_s(&file, name, "rb");
+    return defaultModel;
+}
 
-    if (error)
-    {
-        std::cout << "Can't open file " << name << std::endl;
-
-        static Model* defaultModel(DefaultModel());
-
-        return defaultModel;
-    }
-
+Model* Model::LoadModel(ResourceFile& file)
+{
     MshHeader header;
 
-    fread(&header, sizeof(header), 1, file);
+    file.read(&header, sizeof(header), 1);
 
-    if (header.signature != MeshSignature)
-    {
-        fclose(file);
-        return 0;
-    }
+    if (header.signature != MeshSignature) return 0;
 
     Model* model = new Model;
 
@@ -77,12 +68,12 @@ Model* Model::LoadModel(const char* name)
     model->m_boneid.resize(header.vertnum);
     model->m_indices.resize(header.trinum * 3);
 
-    fread(model->m_vertices.data(), sizeof(Render::Vertex), header.vertnum, file);
+    file.read(model->m_vertices.data(), sizeof(Render::Vertex), header.vertnum);
     
     if (header.bonenum > 0)
-        fread(model->m_boneid.data(), sizeof(uint32_t), header.vertnum, file);
+        file.read(model->m_boneid.data(), sizeof(uint32_t), header.vertnum);
 
-    fread(model->m_indices.data(), sizeof(uint16_t), header.trinum * 3, file);
+    file.read(model->m_indices.data(), sizeof(uint16_t), header.trinum * 3);
 
     model->calculateBBox();
 
@@ -96,21 +87,21 @@ Model* Model::LoadModel(const char* name)
         uint32_t vertexnum;
         uint32_t offset;
 
-        fread(&vertexnum, sizeof(uint32_t), 1, file);
-        fread(&offset, sizeof(uint32_t), 1, file);
+        file.read(&vertexnum, sizeof(uint32_t), 1);
+        file.read(&offset, sizeof(uint32_t), 1);
         
         model->m_meshes[i].vertexnum = vertexnum * 3;
         model->m_meshes[i].offset = offset * 3;
 
         uint16_t len;
 
-        fread(&len, sizeof(uint16_t), 1, file);
+        file.read(&len, sizeof(uint16_t), 1);
         
         if (len)
         {
             matname.resize(len);
 
-            fread(matname.data(), 1, len, file);
+            file.read(matname.data(), 1, len);
             model->m_meshes[i].material = ResourceManager::GetMaterial(matname);
         }
 
@@ -122,7 +113,7 @@ Model* Model::LoadModel(const char* name)
     model->m_objmeshes.resize(header.objnum);
     model->m_objnum = header.objnum;
 
-    fread(model->m_objmeshes.data(), sizeof(uint16_t), header.objnum, file);
+    file.read(model->m_objmeshes.data(), sizeof(uint16_t), header.objnum);
 
     //Bones
     model->m_rbonenum = header.brnum;
@@ -131,16 +122,16 @@ Model* Model::LoadModel(const char* name)
     if (header.bonenum > 0)
     {
         model->m_bones.resize(header.bonenum);
-        fread(model->m_bones.data(), sizeof(Bone), header.bonenum, file);
+        file.read(model->m_bones.data(), sizeof(Bone), header.bonenum);
 
         model->m_bonespace.resize(header.bonenum);
-        fread(model->m_bonespace.data(), sizeof(BoneSpace), header.bonenum, file);
+        file.read(model->m_bonespace.data(), sizeof(BoneSpace), header.bonenum);
 
         model->m_constraints.resize(header.constraints);
-        fread(model->m_constraints.data(), sizeof(BoneConstraint), header.constraints, file);
+        file.read(model->m_constraints.data(), sizeof(BoneConstraint), header.constraints);
 
         model->m_boneRoots.resize(header.brnum);
-        fread(model->m_boneRoots.data(), sizeof(BoneRoot), header.brnum, file);
+        file.read(model->m_boneRoots.data(), sizeof(BoneRoot), header.brnum);
 
         model->m_bbase.resize(header.bonenum);
         model->m_bbase_inv.resize(header.bonenum);
@@ -160,9 +151,9 @@ Model* Model::LoadModel(const char* name)
         model->m_bonerot.resize(model->m_framenum * model->m_bonenum);
         model->m_dbonerot.resize(model->m_framenum * model->m_bonenum);
 
-        fread(model->m_keyframes.data(), sizeof(KeyFrame), model->m_framenum * model->m_objnum, file);
-        fread(model->m_bonepos.data(), sizeof(vec3), model->m_framenum * model->m_rbonenum, file);
-        fread(model->m_bonerot.data(), sizeof(vec3), model->m_framenum * model->m_bonenum, file);
+        file.read(model->m_keyframes.data(), sizeof(KeyFrame), model->m_framenum * model->m_objnum);
+        file.read(model->m_bonepos.data(), sizeof(vec3), model->m_framenum * model->m_rbonenum);
+        file.read(model->m_bonerot.data(), sizeof(vec3), model->m_framenum * model->m_bonenum);
 
         model->calculateAnimDeltas();
     }
@@ -176,11 +167,11 @@ Model* Model::LoadModel(const char* name)
         {
             unsigned short vnum;
 
-            fread(&vnum, sizeof(short), 1, file);
+            file.read(&vnum, sizeof(short), 1);
 
             model->m_polygons[p].verts.resize(vnum);
 
-            fread(model->m_polygons[p].verts.data(), sizeof(vec3), vnum, file);
+            file.read(model->m_polygons[p].verts.data(), sizeof(vec3), vnum);
 
             vec3 a = model->m_polygons[p].verts[1] - model->m_polygons[p].verts[0];
             vec3 b = model->m_polygons[p].verts[vnum - 1] - model->m_polygons[p].verts[0];
@@ -199,8 +190,6 @@ Model* Model::LoadModel(const char* name)
         model->calculateBoneData();
         model->calculateCoreBBox();
     }
-
-    fclose(file);
 
     model->m_vertexBuffer.setData(model->m_vertices.data(), model->m_vertices.size());
     model->m_indexBuffer.setData(model->m_indices.data(), model->m_indices.size());

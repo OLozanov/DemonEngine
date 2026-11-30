@@ -1,11 +1,14 @@
 #pragma once
 
 #include <string>
+#include <memory>
 
 class Image;
 class Sound;
 
-Image* LoadBmp(const char* fname);
-Image* LoadTga(const char* fname);
-Image* LoadDds(const char* fname);
-Sound* LoadWav(const std::string& fname);
+class ResourceFile;
+
+Image* LoadBmp(ResourceFile& file);
+Image* LoadTga(ResourceFile& file);
+Image* LoadDds(ResourceFile& file);
+Sound* LoadWav(ResourceFile& file);
