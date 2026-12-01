@@ -92,18 +92,21 @@ Image* ResourceManager::GetImage(const std::string& name)
 
     if (!image)
     {
-        std::string path = GetFullPath() + "Textures\\" + name;
+        std::string path = GetFullPath() + "Textures/" + name;
 
         size_t extpos = path.find_last_of('.');
         std::string extension = extpos != path.npos ? path.substr(++extpos) : "";
 
         image = nullptr;
 
-        std::unique_ptr<ResourceFile> file = nullptr;
+        std::unique_ptr<ResourceFile> file(OpenFile(path));
 
-        if (extension == "bmp") { file.reset(OpenFile(path)); image = LoadBmp(*file); }
-        if (extension == "tga") { file.reset(OpenFile(path)); image = LoadTga(*file); }
-        if (extension == "dds") { file.reset(OpenFile(path)); image = LoadDds(*file); }
+        if (file)
+        {
+            if (extension == "bmp") image = LoadBmp(*file);
+            if (extension == "tga") image = LoadTga(*file);
+            if (extension == "dds") image = LoadDds(*file);
+        }
 
         if (image)
         {
@@ -240,7 +243,7 @@ Material* ResourceManager::GetMaterial(const std::string& name)
         material->maps[Material::map_height] = InvalidImage;
         material->maps[Material::map_ao] = InvalidImage;
 
-        std::string filename = "Textures\\";
+        std::string filename = "Textures/";
         filename += name;
         filename += ".mtl";
 
@@ -364,7 +367,7 @@ Sound* ResourceManager::GetSound(const std::string& name)
 
     if (!sound)
     {
-        std::string path = GetFullPath() + "Sounds\\" + name;
+        std::string path = GetFullPath() + "Sounds/" + name;
 
         size_t extpos = path.find_last_of('.');
         std::string extension = extpos != path.npos ? path.substr(++extpos) : "";

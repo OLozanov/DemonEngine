@@ -56,8 +56,6 @@ private:
 
     static uint32_t FindGiType(const std::string& type);
 
-    static ResourceFile* OpenFile(std::string& name);
-
     static bool LoadMaterialMap(Lexer& lexer, Material* material, uint32_t mapn);
     static bool ReadParam(Lexer& lexer, float& param);
     static bool ReadString(Lexer& lexer, std::string& str);
@@ -86,4 +84,5 @@ public:
     static void Cleanup();
 
     static void SetDataPath(const std::string& path);
+    static ResourceFile* OpenFile(std::string& name);
 };

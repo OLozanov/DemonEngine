@@ -148,13 +148,15 @@ MemoryFile* Package::open(FileId id)
 
 	const PackFileHeader* header = reinterpret_cast<const PackFileHeader*>(m_mapping + m_entries[id].offset);
 
-	const uint8_t* inbuffer = (uint8_t*)header + sizeof(PackFileHeader) + header->nameLength + header->extraLength;
-	MemoryFile* memfile = new MemoryFile(header->uncompressedSize);
+	uint8_t* inbuffer = (uint8_t*)header + sizeof(PackFileHeader) + header->nameLength + header->extraLength;
+	MemoryFile* memfile = nullptr;
 
 	if (header->compression == NoCompression)
-		memcpy(memfile->address(), inbuffer, header->compressedSize);
+		memfile = new MemoryFile(inbuffer, header->uncompressedSize);
 	else if (header->compression == Deflate)
 	{
+		memfile = new MemoryFile(header->uncompressedSize);
+
 		z_stream stream;
 
 		int level = 1;

@@ -1,9 +1,11 @@
 #include "Font.h"
 
 #include "Resources/Resources.h"
+#include "Resources/ResourceFile.h"
 #include "Utils/Lexer.h"
 
 #include <stdexcept>
+#include <memory>
 
 namespace UI
 {
@@ -119,12 +121,12 @@ bool Font::LoadGlyph(Lexer& lexer, Font::Glyph* glyphs)
 
 Font::Font(const std::string& fnt)
 {
-    std::string fname("Textures\\Fonts\\");
+    std::string fname("Textures/Fonts/");
     fname = fname + fnt + ".dcf";
 
     m_image = nullptr;
 
-    Lexer lexer(fname);
+    Lexer lexer(ResourceManager::OpenFile(fname));
 
     if (!lexer.match(Lexer::lex_id, "font")) return;
     if (!lexer.match(Lexer::lex_blopen)) return;
