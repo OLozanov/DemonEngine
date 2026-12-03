@@ -57,6 +57,7 @@ private:
     static uint32_t FindGiType(const std::string& type);
 
     static bool LoadMaterialMap(Lexer& lexer, Material* material, uint32_t mapn);
+    static bool ReadBool(Lexer& lexer, bool& param);
     static bool ReadParam(Lexer& lexer, float& param);
     static bool ReadString(Lexer& lexer, std::string& str);
     static bool ReadColor(Lexer& lexer, vec3& color);

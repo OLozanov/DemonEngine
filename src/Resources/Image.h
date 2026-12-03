@@ -15,7 +15,6 @@ struct Image : public Resource
 	ImageFormat format;
 
 	int	 elemsz;
-	bool isAlpha;
 
 	long * size = nullptr;
 	unsigned char ** data = nullptr;

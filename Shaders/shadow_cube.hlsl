@@ -1,3 +1,5 @@
+#include "material.hlsl"
+
 static const float4x4 FaceMat[6] = {
                         {{0, 0, -1, 0},
                          {0, 1, 0, 0},
@@ -41,7 +43,12 @@ cbuffer ObjectData : register(b1)
     float4x4 modelMat;
 };
 
-cbuffer CubemapData : register(b2)
+cbuffer MaterialConstantBuffer : register(b2)
+{
+    uint matid;
+};
+
+cbuffer CubemapData : register(b3)
 {
     float3 cubeCenter;
 };
@@ -58,6 +65,9 @@ struct PSInput
     float2 tcoord : TEXCOORD;
     uint face : SV_RenderTargetArrayIndex;
 };
+
+StructuredBuffer<Material> materials : register(t0);
+Texture2D image[] : register(t1);
 
 SamplerState g_sampler : register(s0);
 
@@ -91,7 +101,11 @@ void GSMain(triangle GSInput input[3], inout TriangleStream<PSInput> OutputStrea
     }
 }
 
-float4 PSMain(PSInput input) : SV_TARGET
+void PSMain(PSInput input)
 {
-    return float4(1.0, 0.0, 0.0, 1.0);
+	if (materials[matid].diffuse_map != InvalidImage && (materials[matid].flags & ShadowMask) != 0)
+	{
+		float alpha = image[materials[matid].diffuse_map].Sample(g_sampler, input.tcoord).w;
+		if (alpha < 0.2) discard;
+	}
 }

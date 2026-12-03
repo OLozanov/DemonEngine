@@ -336,7 +336,7 @@ void CommandList::drawDepth(const DisplayList& displayList)
 {
     D3DInstance& d3dInstance = D3DInstance::GetInstance();
 
-    UINT diffuse = 0;
+    const Material* material = 0;
 
     for (const DisplayBlock* block : displayList)
     {
@@ -346,13 +346,11 @@ void CommandList::drawDepth(const DisplayList& displayList)
 
         for (const DisplayData* data : block->displayData)
         {
-            /*UINT matDiffuse = data->material->maps[Material::map_diffuse];
-
-            if (matDiffuse != diffuse)
+            if (data->material != material)
             {
-                diffuse = matDiffuse;
-                m_commandList->SetGraphicsRootDescriptorTable(3, d3dInstance.GpuDescriptor(diffuse));
-            }*/
+                material = data->material;
+                m_commandList->SetGraphicsRoot32BitConstants(2, 1, &material->id, 0);
+            }
 
             if (block->indexData)
                 m_commandList->DrawIndexedInstanced(data->vertexnum, 1, data->offset, 0, 0);

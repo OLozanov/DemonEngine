@@ -216,7 +216,6 @@ Image * LoadDds(ResourceFile& file)
     else if(header.ddspf.dwFlags == DDSF_ALPHA)
     {
         img->format = FORMAT_A8_UNORM;
-        img->isAlpha = true;
         elemsz = 1;
     }
     else if(header.ddspf.dwRGBBitCount == 8)

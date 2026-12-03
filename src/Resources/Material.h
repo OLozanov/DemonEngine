@@ -52,7 +52,9 @@ struct Material : public Resource
         mat_roughness_map = 4,
         mat_metalness_map = 8,
         mat_luminosity_map = 0x10,
-        mat_height_map = 0x20
+        mat_height_map = 0x20,
+        mat_ao_map = 0x40,
+        mat_shadow_mask = 0x80
     };
 
     std::string name;

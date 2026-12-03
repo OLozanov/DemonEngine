@@ -758,26 +758,6 @@ void SceneManager::forwardPass()
     }
 }
 
-void SceneManager::drawShadow(CommandList& commandList, Light& light, CubemapBuffer& buffer)
-{
-    incrementFrameNum();
-    light.updateVisibility(m_frame);
-
-    commandList.setViewport(ShadowCubeSize, ShadowCubeSize);
-
-    commandList.barrier(buffer, STATE_DEPTH_WRITE);
-    commandList.bindFrameBuffer(buffer);
-    commandList.clearDepth(buffer, 1.0f);
-
-    commandList.setTopology(topology_trianglelist);
-
-    commandList.drawDepth(light.view().displayList(View::DisplayRegular));
-
-    commandList.barrier(buffer, STATE_PIXEL_SHADER_READ);
-
-    commandList.setDefaultViewport();
-}
-
 void SceneManager::drawDirectionalShadow(CommandList& commandList, const View& scene)
 {
     commandList.setViewport(DirShadowSize, DirShadowSize);
@@ -789,6 +769,8 @@ void SceneManager::drawDirectionalShadow(CommandList& commandList, const View& s
     commandList.clearDepth(m_shadowBuffer, 1.0f);
 
     commandList.setTopology(topology_trianglelist);
+    //commandList.bindBuffer(4, ResourceManager::MaterialHeap());
+    //commandList.bind(5, 0);
 
     commandList.drawDepth(m_dirLightView.displayList(View::DisplayRegular));
     commandList.drawDepth(m_dirLightView.displayList(View::DisplayLayered));
@@ -803,12 +785,15 @@ void SceneManager::shadowPass()
     m_shadowCommandList.setViewport(ShadowCubeSize, ShadowCubeSize);
     m_shadowCommandList.setTopology(topology_trianglelist);
 
+    m_shadowCommandList.bindBuffer(4, ResourceManager::MaterialHeap());
+    m_shadowCommandList.bind(5, 0);
+
     for (Light* light : m_omniLights)
     {
         if (light->shadowType() == LightShadow::None) continue;
         if (light->shadowType() == LightShadow::Static && !light->needStaticUpdate()) continue;
 
-        m_shadowCommandList.setConstant(2, light->pos());
+        m_shadowCommandList.setConstant(3, light->pos());
 
         size_t shadowIdx = light->shadowIndex();
         size_t cacheIdx = light->cacheIndex();
@@ -846,6 +831,9 @@ void SceneManager::shadowPass()
     {
         m_shadowCommandList.setRenderMode(RenderingPipeline::rm_shadow);
         m_shadowCommandList.setViewport(ShadowSize, ShadowSize);
+
+        m_shadowCommandList.bindBuffer(3, ResourceManager::MaterialHeap());
+        m_shadowCommandList.bind(4, 0);
     }
 
     for (Light* light : m_spotLights)

@@ -152,6 +152,19 @@ bool ResourceManager::LoadMaterialMap(Lexer& lexer, Material* material, uint32_t
     return true;
 }
 
+bool ResourceManager::ReadBool(Lexer& lexer, bool& param)
+{
+    if (!lexer.match(Lexer::lex_assign)) return false;
+    Lexer::Token tk = lexer.read();
+
+    if (tk == Lexer::lex_id && lexer.tokenValue() == "true")
+        param = true;
+    else
+        param = false;
+
+    return true;
+}
+
 bool ResourceManager::ReadParam(Lexer& lexer, float& param)
 {
     if (!lexer.match(Lexer::lex_assign)) return false;
@@ -307,6 +320,15 @@ Material* ResourceManager::GetMaterial(const std::string& name)
 
                     // Type
                     if (lexer.tokenValue() == "type") ReadType(lexer, material->type, material->gitype);
+
+                    // Shadow mask
+                    if (lexer.tokenValue() == "shadow_mask")
+                    {
+                        bool val;
+                        ReadBool(lexer, val);
+
+                        if (val) material->flags |= Material::mat_shadow_mask;
+                    }
                 }
 
                 if (tk == Lexer::lex_blclose)

@@ -178,7 +178,6 @@ private:
     void calculateVisibility();
     void setupView();
 
-    void drawShadow(CommandList& commandList, Light& light, CubemapBuffer& buffer);
     void drawDirectionalShadow(CommandList& commandList, const View& scene);
 
     void drawOverlay();

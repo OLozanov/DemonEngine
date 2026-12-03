@@ -5,6 +5,8 @@ static const uint RoughnessMap = 4;
 static const uint MetalnessMap = 8;
 static const uint LuminosityMap = 0x10;
 static const uint HeightMap = 0x20;
+static const uint AOMap = 0x40;
+static const uint ShadowMask = 0x80;
 
 static const uint InvalidImage = 0xFFFFFFFF;
 
