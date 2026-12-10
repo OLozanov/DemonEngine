@@ -62,46 +62,43 @@ void Block::Triangle(float width, float height, PlaneType ptype, Block& block)
 
 void Block::Plane(float width, float height, PlaneType ptype, Block& block)
 {
-    width *= 0.5;
-    height *= 0.5;
+    width *= 0.5f;
+    height *= 0.5f;
 
-    std::vector<vec3> vertices;
+    std::vector<vec3> vertices(4);
     std::vector<uint16_t> indices;
-    std::vector<BlockPolygon> polygons;
-
-    vertices.resize(4);
-    polygons.resize(1);
+    std::vector<BlockPolygon> polygons(1);
 
     switch (ptype)
     {
     case PlaneType::XY:
-        vertices[0] = vec3(-width, -height, 0);
-        vertices[1] = vec3(-width, height, 0);
-        vertices[2] = vec3(width, height, 0);
-        vertices[3] = vec3(width, -height, 0);
+        vertices[0] = vec3(-width, -height, 0.0f);
+        vertices[1] = vec3(-width, height, 0.0f);
+        vertices[2] = vec3(width, height, 0.0f);
+        vertices[3] = vec3(width, -height, 0.0f);
 
-        polygons[0].s = vec3(dts, 0, 0);
-        polygons[0].t = vec3(0, dts, 0);
+        polygons[0].s = vec3(dts, 0.0f, 0.0f);
+        polygons[0].t = vec3(0.0f, -dts, 0.0f);
     break;
 
     case PlaneType::XZ:
-        vertices[0] = vec3(-width, 0, -height);
-        vertices[1] = vec3(-width, 0, height);
-        vertices[2] = vec3(width, 0, height);
-        vertices[3] = vec3(width, 0, -height);
+        vertices[0] = vec3(-width, 0.0f, -height);
+        vertices[1] = vec3(-width, 0.0f, height);
+        vertices[2] = vec3(width, 0.0f, height);
+        vertices[3] = vec3(width, 0.0f, -height);
 
-        polygons[0].s = vec3(dts, 0, 0);
-        polygons[0].t = vec3(0, 0, dts);
+        polygons[0].s = vec3(dts, 0.0f, 0.0f);
+        polygons[0].t = vec3(0.0f, 0.0f, -dts);
     break;
 
     case PlaneType::YZ:
-        vertices[0] = vec3(0, -width, -height);
-        vertices[1] = vec3(0, -width, height);
-        vertices[2] = vec3(0, width, height);
-        vertices[3] = vec3(0, width, -height);
+        vertices[0] = vec3(0.0f, -height, -width);
+        vertices[1] = vec3(0.0f, -height, width);
+        vertices[2] = vec3(0.0f, height, width);
+        vertices[3] = vec3(0.0f, height, -width);
 
-        polygons[0].s = vec3(0, 0, -dts);
-        polygons[0].t = vec3(0, dts, 0);
+        polygons[0].s = vec3(0.0f, 0.0f, -dts);
+        polygons[0].t = vec3(0.0f, -dts, 0.0f);
     break;
     }
 
@@ -110,17 +107,17 @@ void Block::Plane(float width, float height, PlaneType ptype, Block& block)
     polygons[0].offset = 0;
     polygons[0].vertnum = 4;
 
-    polygons[0].tcoord.x = 0;
-    polygons[0].tcoord.y = 0;
+    polygons[0].tcoord.x = 0.0f;
+    polygons[0].tcoord.y = 0.0f;
 
     block.reset(vertices, indices, polygons);
 }
 
 void Block::Box(float width, float length, float height, Block& block)
 {
-    width *= 0.5;
-    length *= 0.5;
-    height *= 0.5;
+    width *= 0.5f;
+    length *= 0.5f;
+    height *= 0.5f;
 
     std::vector<vec3> vertices;
     std::vector<uint16_t> indices;
@@ -148,71 +145,71 @@ void Block::Box(float width, float length, float height, Block& block)
     polygons[0].offset = 0;
     polygons[0].vertnum = 4;
 
-    polygons[0].s = vec3(dts, 0, 0);
-    polygons[0].t = vec3(0, 0, -dts);
+    polygons[0].s = vec3(dts, 0.0f, 0.0f);
+    polygons[0].t = vec3(0.0f, 0.0f, dts);
 
-    polygons[0].tcoord.x = 0;
-    polygons[0].tcoord.y = 0;
+    polygons[0].tcoord.x = 0.0f;
+    polygons[0].tcoord.y = 0.0f;
 
     //1:
     polygons[1].offset = 4;
     polygons[1].vertnum = 4;
 
-    polygons[1].s = vec3(dts, 0, 0);
-    polygons[1].t = vec3(0, 0, dts);
+    polygons[1].s = vec3(dts, 0.0f, 0.0f);
+    polygons[1].t = vec3(0.0f, 0.0f, -dts);
 
-    polygons[1].tcoord.x = 0;
-    polygons[1].tcoord.y = 0;
+    polygons[1].tcoord.x = 0.0f;
+    polygons[1].tcoord.y = 0.0f;
 
     //2:
     polygons[2].offset = 8;
     polygons[2].vertnum = 4;
 
-    polygons[2].s = vec3(dts, 0, 0);
-    polygons[2].t = vec3(0, dts, 0);
+    polygons[2].s = vec3(dts, 0.0f, 0.0f);
+    polygons[2].t = vec3(0.0f, -dts, 0.0f);
 
-    polygons[2].tcoord.x = 0;
-    polygons[2].tcoord.y = 0;
+    polygons[2].tcoord.x = 0.0f;
+    polygons[2].tcoord.y = 0.0f;
 
     //3:
     polygons[3].offset = 12;
     polygons[3].vertnum = 4;
 
-    polygons[3].s = vec3(-dts, 0, 0);
-    polygons[3].t = vec3(0, dts, 0);
+    polygons[3].s = vec3(-dts, 0.0f, 0.0f);
+    polygons[3].t = vec3(0.0f, -dts, 0.0f);
 
-    polygons[3].tcoord.x = 0;
-    polygons[3].tcoord.y = 0;
+    polygons[3].tcoord.x = 0.0f;
+    polygons[3].tcoord.y = 0.0f;
 
     //4:
     polygons[4].offset = 16;
     polygons[4].vertnum = 4;
 
-    polygons[4].s = vec3(0, 0, -dts);
-    polygons[4].t = vec3(0, dts, 0);
+    polygons[4].s = vec3(0.0f, 0.0f, -dts);
+    polygons[4].t = vec3(0.0f, -dts, 0.0f);
 
-    polygons[4].tcoord.x = 0;
-    polygons[4].tcoord.y = 0;
+    polygons[4].tcoord.x = 0.0f;
+    polygons[4].tcoord.y = 0.0f;
 
     //5:
     polygons[5].offset = 20;
     polygons[5].vertnum = 4;
 
-    polygons[5].s = vec3(0, 0, dts);
-    polygons[5].t = vec3(0, dts, 0);
+    polygons[5].s = vec3(0.0f, 0.0f, dts);
+    polygons[5].t = vec3(0.0f, -dts, 0.0f);
 
-    polygons[5].tcoord.x = 0;
-    polygons[5].tcoord.y = 0;
+    polygons[5].tcoord.x = 0.0f;
+    polygons[5].tcoord.y = 0.0f;
 
     block.reset(vertices, indices, polygons);
 }
 
-void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, Block& block)
+void Block::Cylinder(float height, float radius, size_t n, bool smooth, bool half, Block& block)
 {
-    height *= 0.5;
+    height *= 0.5f;
 
     float dang = (half ? 180.0f : 360.0f) / n;
-    float ang = 0;
+    float ang = 0.0f;
 
     if (half) n = n + 1;
 
@@ -220,9 +217,9 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
     std::vector<uint16_t> indices(n * 6);
     std::vector<BlockPolygon> polygons(n + 2);
 
-    for (int i = 0; i < n; i++, ang += dang)
+    for (size_t i = 0; i < n; i++, ang += dang)
     {
-        float a = ang / 180.0 * math::pi;
+        float a = ang / 180.0f * math::pi;
 
         float x = radius * cos(a);
         float z = radius * sin(a);
@@ -232,7 +229,7 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
     }
 
     //Top and bottom indices
-    for (int i = 0; i < n; i++)
+    for (size_t i = 0; i < n; i++)
     {
         indices[i] = n - i - 1;
         indices[n + i] = n + i;
@@ -243,37 +240,37 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
     polygons[0].offset = 0;
     polygons[0].vertnum = n;
 
-    polygons[0].s = vec3(dts, 0, 0);
-    polygons[0].t = vec3(0, 0, dts);
+    polygons[0].s = vec3(dts, 0.0f, 0.0f);
+    polygons[0].t = vec3(0.0f, 0.0f, -dts);
 
-    polygons[0].tcoord.x = 0;
-    polygons[0].tcoord.y = 0;
+    polygons[0].tcoord.x = 0.0f;
+    polygons[0].tcoord.y = 0.0f;
 
     //Bottom polygon
     polygons[1].smoothGroop = 0;
     polygons[1].offset = n;
     polygons[1].vertnum = n;
 
-    polygons[1].s = vec3(dts, 0, 0);
-    polygons[1].t = vec3(0, 0, -dts);
+    polygons[1].s = vec3(dts, 0.0f, 0.0f);
+    polygons[1].t = vec3(0.0f, 0.0f, dts);
 
-    polygons[1].tcoord.x = 0;
-    polygons[1].tcoord.y = 0;
+    polygons[1].tcoord.x = 0.0f;
+    polygons[1].tcoord.y = 0.0f;
 
     uint8_t smgroop = smooth ? 1 : 0;
 
-    ang = 0;
+    ang = 0.0f;
     float scale = math::pi * radius;
     
     if (scale < 1) scale = 1;
     else scale = int(scale);
 
-    dang = (dang / 360.0) * scale;
+    dang = (dang / 360.0f) * scale;
 
     //side polygons
-    for (int i = 0, v = n * 2; i < n; i++, v += 4)
+    for (size_t i = 0, v = n * 2; i < n; i++, v += 4)
     {
-        int k = (i == (n - 1)) ? 0 : i + 1;
+        size_t k = (i == (n - 1)) ? 0 : i + 1;
 
         indices[v] = i;
         indices[v + 1] = k;
@@ -286,7 +283,7 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
 
         if (half && i == (n - 1))
         {
-            polygons[2 + i].s = vec3(dts, 0, 0);
+            polygons[2 + i].s = vec3(dts, 0.0f, 0.0f);
         }
         else
         {
@@ -295,10 +292,10 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
             polygons[2 + i].s = polygons[2 + i].s * (dang / len);
         }
 
-        polygons[2 + i].t = vec3(0, dts, 0);
+        polygons[2 + i].t = vec3(0.0f, -dts, 0.0f);
 
         polygons[2 + i].tcoord.x = ang;
-        polygons[2 + i].tcoord.y = 0;
+        polygons[2 + i].tcoord.y = 0.0f;
 
         ang += dang;
     }
@@ -306,20 +303,20 @@ void Block::Cylinder(float height, float radius, int n, bool smooth, bool half, 
     block.reset(vertices, indices, polygons);
 }
 
-void Block::Cone(float height, float radius, int n, bool smooth, Block& block)
+void Block::Cone(float height, float radius, size_t n, bool smooth, Block& block)
 {
-    height *= 0.5;
+    height *= 0.5f;
 
     std::vector<vec3> vertices(n + 1);
     std::vector<uint16_t> indices(n * 4);
     std::vector<BlockPolygon> polygons(n + 1);
 
-    float dang = 360.0 / n;
-    float ang = 0;
+    float dang = 360.0f / n;
+    float ang = 0.0f;
 
-    for (int i = 0; i < n; i++, ang += dang)
+    for (size_t i = 0; i < n; i++, ang += dang)
     {
-        float a = ang / 180.0 * math::pi;
+        float a = ang / 180.0f * math::pi;
 
         float x = radius * cos(a);
         float z = radius * sin(a);
@@ -327,38 +324,38 @@ void Block::Cone(float height, float radius, int n, bool smooth, Block& block)
         vertices[i] = vec3(x, -height, z);
     }
 
-    vertices[n] = vec3(0, height, 0);
+    vertices[n] = vec3(0.0f, height, 0.0f);
 
     //Top and bottom indices
-    for (int i = 0; i < n; i++) indices[i] = i;
+    for (size_t i = 0; i < n; i++) indices[i] = i;
 
     //Bottom polygon
     polygons[0].smoothGroop = 0;
     polygons[0].offset = 0;
     polygons[0].vertnum = n;
 
-    polygons[0].s = vec3(dts, 0, 0);
-    polygons[0].t = vec3(0, 0, -dts);
+    polygons[0].s = vec3(dts, 0.0f, 0.0f);
+    polygons[0].t = vec3(0.0f, 0.0f, dts);
 
-    polygons[0].tcoord.x = 0;
-    polygons[0].tcoord.y = 0;
+    polygons[0].tcoord.x = 0.0f;
+    polygons[0].tcoord.y = 0.0f;
 
     //
     uint8_t smgroop = smooth ? 1 : 0;
 
-    ang = 0;
+    ang = 0.0f;
     float scale = math::pi * radius;
 
     if (scale < 1) scale = 1;
     else scale = int(scale);
     
-    dang = (dang / 360) * scale;
+    dang = (dang / 360.0f) * scale;
 
-    for (int i = 0; i < n; i++)
+    for (size_t i = 0; i < n; i++)
     {
-        int v = n + i * 3;
+        size_t v = n + i * 3;
 
-        int k = i == (n - 1) ? 0 : i + 1;
+        size_t k = i == (n - 1) ? 0 : i + 1;
 
         indices[v] = n;
         indices[v + 1] = k;
@@ -371,17 +368,17 @@ void Block::Cone(float height, float radius, int n, bool smooth, Block& block)
         vec3 edge = vertices[k] - vertices[i];
         float len = edge.normalize();
 
-        len *= 0.5;
+        len *= 0.5f;
 
         vec3 mid = edge * len;
         mid = mid + vertices[i];
 
         polygons[i + 1].s = edge * (dang / len / 2);
-        polygons[i + 1].t = vertices[n] - mid;
+        polygons[i + 1].t = mid - vertices[n];
         polygons[i + 1].t.normalize();
 
         polygons[i + 1].tcoord.x = ang;
-        polygons[i + 1].tcoord.y = 0;
+        polygons[i + 1].tcoord.y = 0.0f;
 
         ang += dang;
     }
@@ -389,28 +386,29 @@ void Block::Cone(float height, float radius, int n, bool smooth, Block& block)
     block.reset(vertices, indices, polygons);
 }
 
-void Block::Hemisphere(float radius, int n, bool smooth, Block& block)
+void Block::Hemisphere(float radius, size_t n, bool smooth, Block& block)
 {
-    int sidepnum = n * (n - 1);
+    size_t hn = n / 2;
+    size_t sidepnum = n * hn;
 
     std::vector<vec3> vertices(sidepnum + 1);
-    std::vector<uint16_t> indices(n * n * 4 + n);
-    std::vector<BlockPolygon> polygons(sidepnum + n + 1);
+    std::vector<uint16_t> indices(sidepnum * 4);
+    std::vector<BlockPolygon> polygons(sidepnum + 1);
 
-    float danga = 90.0 / n;
-    float dangb = 360.0 / n;
+    float danga = 90.0f / hn;
+    float dangb = 360.0f / n;
     float anga = 0;
 
-    for (int i = 0, v = 0; i < n - 1; i++, anga += danga)
+    for (size_t i = 0; i < hn; i++, anga += danga)
     {
-        float a = anga / 180.0 * math::pi;
+        float a = anga / 180.0f * math::pi;
 
         float r = cos(a);
         float y = sin(a);
 
-        float angb = 0;
+        float angb = 0.0f;
 
-        for (int k = 0; k < n; k++, angb += dangb)
+        for (size_t k = 0; k < n; k++, angb += dangb)
         {
             float b = angb / 180.0f * math::pi;
 
@@ -421,36 +419,36 @@ void Block::Hemisphere(float radius, int n, bool smooth, Block& block)
         }
     }
 
-    vertices[sidepnum] = vec3(0, radius, 0);
+    vertices[sidepnum] = vec3(0.0f, radius, 0.0f);
 
     uint8_t smgroop = smooth ? 1 : 0;
 
-    float ang = 0;
+    float ang = 0.0f;
     float scale = math::pi * radius;
 
     if (scale < 1) scale = 1;
     else scale = int(scale);
 
-    danga = (danga / 180.0) * scale;
-    dangb = (dangb / 360.0) * scale;
+    danga = (danga / 180.0f) * scale;
+    dangb = (dangb / 360.0f) * scale;
 
-    int v = 0;
+    size_t v = 0;
 
     // side polygons
-    for (int l = 0; l < n - 2; l++)
+    for (size_t l = 0; l < hn - 1; l++)
     {
-        int base = l * n;
+        size_t base = l * n;
 
-        for (int i = 0; i < n; i++, v += 4)
+        for (size_t i = 0; i < n; i++, v += 4)
         {
-            int k = (i == (n - 1)) ? 0 : i + 1;
+            size_t k = (i == (n - 1)) ? 0 : i + 1;
 
             indices[v] = base + i + n;
             indices[v + 1] = base + k + n;
             indices[v + 2] = base + k;
             indices[v + 3] = base + i;
 
-            int pind = base + i;
+            size_t pind = base + i;
 
             polygons[pind].smoothGroop = smgroop;
             polygons[pind].offset = v;
@@ -460,10 +458,10 @@ void Block::Hemisphere(float radius, int n, bool smooth, Block& block)
             float len = polygons[pind].s.normalize();
             polygons[pind].s = polygons[pind].s * (dangb / len);
 
-            vec3 mida = (vertices[base + k] + vertices[base + i]) * 0.5;
-            vec3 midb = (vertices[n + base + k] + vertices[n + base + i]) * 0.5;
+            vec3 mida = (vertices[base + k] + vertices[base + i]) * 0.5f;
+            vec3 midb = (vertices[n + base + k] + vertices[n + base + i]) * 0.5f;
 
-            polygons[pind].t = midb - mida;
+            polygons[pind].t = mida - midb;
             len = polygons[pind].t.normalize();
             polygons[pind].t = polygons[pind].t * (danga / len);
 
@@ -474,18 +472,18 @@ void Block::Hemisphere(float radius, int n, bool smooth, Block& block)
         }
     }
 
-    ang = 0;
-    int base = n * (n - 2);
+    ang = 0.0f;
+    size_t base = n * (hn - 1);
 
-    for (int i = 0; i < n; i++, v += 3)
+    for (size_t i = 0; i < n; i++, v += 3)
     {
-        int k = (i == (n - 1)) ? 0 : i + 1;
+        size_t k = (i == (n - 1)) ? 0 : i + 1;
 
         indices[v] = sidepnum;
         indices[v + 1] = base + k;
         indices[v + 2] = base + i;
 
-        int pind = sidepnum + i;
+        size_t pind = sidepnum - n + i;
 
         polygons[pind].smoothGroop = smgroop;
         polygons[pind].offset = v;
@@ -500,98 +498,98 @@ void Block::Hemisphere(float radius, int n, bool smooth, Block& block)
         mid = mid + vertices[base + i];
 
         polygons[pind].s = edge * (dangb / len / 2);
-        polygons[pind].t = vertices[sidepnum] - mid;
+        polygons[pind].t = mid - vertices[sidepnum];
         polygons[pind].t.normalize();
 
         polygons[pind].tcoord.x = ang;
-        polygons[pind].tcoord.y = 0;
+        polygons[pind].tcoord.y = 0.0f;
 
         ang += dangb;
     }
 
-    for (int i = 0; i < n; i++, v++) indices[v] = i;
+    for (size_t i = 0; i < n; i++, v++) indices[v] = i;
 
-    int pind = sidepnum + n;
+    size_t pind = sidepnum;
 
     //Bottom polygon
     polygons[pind].smoothGroop = 0;
     polygons[pind].offset = v - n;
     polygons[pind].vertnum = n;
 
-    polygons[pind].s = vec3(dts, 0, 0);
-    polygons[pind].t = vec3(0, 0, -dts);
+    polygons[pind].s = vec3(dts, 0.0f, 0.0f);
+    polygons[pind].t = vec3(0.0f, 0.0f, dts);
 
-    polygons[pind].tcoord.x = 0;
-    polygons[pind].tcoord.y = 0;
+    polygons[pind].tcoord.x = 0.0f;
+    polygons[pind].tcoord.y = 0.0f;
 
     block.reset(vertices, indices, polygons);
 }
 
-void Block::Sphere(float radius, int n, bool smooth, Block& block)
+void Block::Sphere(float radius, size_t n, bool smooth, Block& block)
 {
-    int hn = n * 2;
-    int sidepnum = hn * (n - 1);
+    size_t sidepnum = n * (n - 1);
 
     std::vector<vec3> vertices(sidepnum + 2);
-    std::vector<uint16_t> indices(sidepnum * 4 + hn * 6);
-    std::vector<BlockPolygon> polygons(sidepnum + hn * 2);
+    std::vector<uint16_t> indices((sidepnum - n) * 4 + n * 6);
+    std::vector<BlockPolygon> polygons(sidepnum + n);
 
-    float dang = 180.0 / n;
-    float anga = -90 + dang;
+    float dang = 360.0f / n;
+    float danga = dang * 0.5f;
+    float anga = -90.0f + danga;
 
-    for (int i = 0, v = 0; i < n - 1; i++, anga += dang)
+    for (size_t i = 0; i < n - 1; i++, anga += danga)
     {
-        float a = anga / 180.0 * math::pi;
+        float a = anga / 180.0f * math::pi;
 
         float r = cos(a);
         float y = sin(a);
 
-        float angb = 0;
+        float angb = 0.0f;
 
-        for (int k = 0; k < hn; k++, angb += dang)
+        for (size_t k = 0; k < n; k++, angb += dang)
         {
-            float b = angb / 180.0 * math::pi;
+            float b = angb / 180.0f * math::pi;
 
             float x = cos(b) * r;
             float z = sin(b) * r;
 
-            vertices[i*hn + k] = vec3(x, y, z) * radius;
+            vertices[i*n + k] = vec3(x, y, z) * radius;
         }
     }
 
-    int topInd = hn * (n - 1);
-    int bottomInd = hn * (n - 1) + 1;
+    size_t topInd = n * (n - 1);
+    size_t bottomInd = n * (n - 1) + 1;
 
-    vertices[topInd] = vec3(0, radius, 0);
-    vertices[bottomInd] = vec3(0, -radius, 0);
+    vertices[topInd] = vec3(0.0f, radius, 0.0f);
+    vertices[bottomInd] = vec3(0.0f, -radius, 0.0f);
 
     uint8_t smgroop = smooth ? 1 : 0;
 
-    float ang = 0;
-    float scale = math::pi * radius;
+    float ang = 0.0f;
+    float scale = math::pi * radius * 0.5f;
 
     if (scale < 1) scale = 1;
     else scale = int(scale);
 
-    dang = (dang / 180) * scale;
+    dang = (dang / 180.0f) * scale;
 
-    int v = 0;
+    size_t v = 0;
 
     // side polygons
-    for (int l = 0; l < n - 2; l++)
+    for (size_t l = 0; l < n - 2; l++)
     {
-        int base = l * hn;
+        size_t base = l * n;
 
-        for (int i = 0; i < hn; i++, v += 4)
+        for (size_t i = 0; i < n; i++, v += 4)
         {
-            int k = (i == (hn - 1)) ? 0 : i + 1;
+            size_t k = (i == (n - 1)) ? 0 : i + 1;
 
-            indices[v] = base + i + hn;
-            indices[v + 1] = base + k + hn;
+            indices[v] = base + i + n;
+            indices[v + 1] = base + k + n;
             indices[v + 2] = base + k;
             indices[v + 3] = base + i;
 
-            int pind = base + i;
+            size_t pind = base + i;
 
             polygons[pind].smoothGroop = smgroop;
             polygons[pind].offset = v;
@@ -601,10 +599,10 @@ void Block::Sphere(float radius, int n, bool smooth, Block& block)
             float len = polygons[pind].s.normalize();
             polygons[pind].s = polygons[pind].s * (dang / len);
 
-            vec3 mida = (vertices[base + k] + vertices[base + i]) * 0.5;
-            vec3 midb = (vertices[hn + base + k] + vertices[hn + base + i]) * 0.5;
+            vec3 mida = (vertices[base + k] + vertices[base + i]) * 0.5f;
+            vec3 midb = (vertices[n + base + k] + vertices[n + base + i]) * 0.5f;
 
-            polygons[pind].t = midb - mida;
+            polygons[pind].t = mida - midb;
             len = polygons[pind].t.normalize();
             polygons[pind].t = polygons[pind].t * (dang / len);
 
@@ -618,15 +616,15 @@ void Block::Sphere(float radius, int n, bool smooth, Block& block)
     // bottom cap
     ang = 0;
 
-    for (int i = 0; i < hn; i++, v += 3)
+    for (size_t i = 0; i < n; i++, v += 3)
     {
-        int k = (i == (hn - 1)) ? 0 : i + 1;
+        size_t k = (i == (n - 1)) ? 0 : i + 1;
 
         indices[v] = bottomInd;
         indices[v + 1] = i;
         indices[v + 2] = k;
 
-        int pind = sidepnum + i;
+        size_t pind = sidepnum - n + i;
 
         polygons[pind].smoothGroop = smgroop;
         polygons[pind].offset = v;
@@ -635,33 +633,34 @@ void Block::Sphere(float radius, int n, bool smooth, Block& block)
         vec3 edge = vertices[k] - vertices[i];
         float len = edge.normalize();
 
-        len *= 0.5;
+        len *= 0.5f;
 
         vec3 mid = edge * len;
         mid = mid + vertices[i];
 
         polygons[pind].s = edge * (dang / len / 2);
-        polygons[pind].t = mid - vertices[bottomInd];
+        polygons[pind].t = vertices[bottomInd] - mid;
         polygons[pind].t.normalize();
 
         polygons[pind].tcoord.x = ang;
-        polygons[pind].tcoord.y = 0;
+        polygons[pind].tcoord.y = 0.0f;
 
         ang += dang;
     }
 
-    ang = 0;
-    int base = hn * (n - 2);
+    // top cap
+    ang = 0.0f;
+    size_t base = n * (n - 2);
 
-    for (int i = 0; i < hn; i++, v += 3)
+    for (size_t i = 0; i < n; i++, v += 3)
     {
-        int k = (i == (hn - 1)) ? 0 : i + 1;
+        size_t k = (i == (n - 1)) ? 0 : i + 1;
 
         indices[v] = topInd;
         indices[v + 1] = base + k;
         indices[v + 2] = base + i;
 
-        int pind = sidepnum + hn + i;
+        size_t pind = sidepnum + i;
 
         polygons[pind].smoothGroop = smgroop;
         polygons[pind].offset = v;
@@ -676,31 +675,16 @@ void Block::Sphere(float radius, int n, bool smooth, Block& block)
         mid = mid + vertices[base + i];
 
         polygons[pind].s = edge * (dang / len / 2);
-        polygons[pind].t = vertices[topInd] - mid;
+        polygons[pind].t = mid - vertices[topInd];
         polygons[pind].t.normalize();
 
         polygons[pind].tcoord.x = ang;
-        polygons[pind].tcoord.y = 0;
+        polygons[pind].tcoord.y = 0.0f;
 
         ang += dang;
     }
 
     block.reset(vertices, indices, polygons);
-}
-
-float Block::PixelWidth(const BlockPolygon* polygon)
-{
-    Image* img = polygon->material->img[Material::map_diffuse].get();
-    float width = img ? img->width : 256.0f;
-
-    return 1.0f / width;
-}
-float Block::PixelHeight(const BlockPolygon* polygon)
-{
-    Image* img = polygon->material->img[Material::map_diffuse].get();
-    float height = img ? img->height : 256.0f;
-
-    return 1.0f / height;
 }
 
 Block::Block()
@@ -1329,7 +1313,7 @@ void Block::generatePolygons()
 
             if (m_type == BlockType::Subtruct)
             {
-                vert.tcoord.x = m_vertices[m_indices[index]] * -poly.s - poly.tcoord.x;
+                vert.tcoord.x = -m_vertices[m_indices[index]] * poly.s + poly.tcoord.x;
                 vert.tcoord.y = m_vertices[m_indices[index]] * poly.t + poly.tcoord.y;
             }
             else
@@ -1515,15 +1499,11 @@ void Block::generateUV(const BlockPolygon* poly)
             const vec3& position = m_geometry[vind].position - m_pos;
 
             if (m_type == BlockType::Subtruct)
-            {
-                m_geometry[vind].tcoord.x = position * -poly->s - poly->tcoord.x;
-                m_geometry[vind].tcoord.y = position * poly->t + poly->tcoord.y;
-            }
+                m_geometry[vind].tcoord.x = -position * poly->s + poly->tcoord.x;
             else
-            {
                 m_geometry[vind].tcoord.x = position * poly->s + poly->tcoord.x;
-                m_geometry[vind].tcoord.y = position * poly->t + poly->tcoord.y;
-            }
+
+            m_geometry[vind].tcoord.y = position * poly->t + poly->tcoord.y;
         }
     }
 
@@ -1534,15 +1514,11 @@ void Block::generateUV(const BlockPolygon* poly)
             const vec3& position = edpoly->vertices[i].position;
 
             if (m_type == BlockType::Subtruct)
-            {
-                edpoly->vertices[i].tcoord.x = position * -poly->s - poly->tcoord.x;
-                edpoly->vertices[i].tcoord.y = position * poly->t + poly->tcoord.y;
-            }
+                edpoly->vertices[i].tcoord.x = -position * poly->s + poly->tcoord.x;
             else
-            {
                 edpoly->vertices[i].tcoord.x = position * poly->s + poly->tcoord.x;
-                edpoly->vertices[i].tcoord.y = position * poly->t + poly->tcoord.y;
-            }
+            
+            edpoly->vertices[i].tcoord.y = position * poly->t + poly->tcoord.y;
         }
     }
 }

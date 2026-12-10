@@ -47,13 +47,35 @@ Image* LoadTga(ResourceFile& file)
 
         if (header.idLength) file.move(header.idLength, ResourceFile::Cur);
 
-        if (header.bitsPerPixel == 32)
+        bool invertY = (header.imageDescriptor & TopToBottom) == 0;
+
+        if (invertY)
         {
-            file.read(img->data[0], 1, size);
+            if (header.bitsPerPixel == 32)
+            {
+                for (size_t i = 0; i < header.height; i++)
+                {
+                    size_t offset = (header.height - i - 1) * header.width * 4;
+                    file.read(img->data[0] + offset, 4, header.width);
+                }
+            }
+            else
+            {
+                for (size_t k = 0; k < header.height; k++)
+                    for (size_t i = 0; i < header.width; i++)
+                    {
+                        size_t offset = ((header.height - k - 1) * header.width + i) * 4;
+
+                        file.read(img->data[0] + offset, 3, 1);
+                    }
+            }
         }
         else
         {
-            for (size_t i = 0; i < header.width * header.height; i++) file.read(img->data[0] + i * 4, 3, 1);
+            if (header.bitsPerPixel == 32)
+                file.read(img->data[0], 1, size);
+            else
+                for (size_t i = 0; i < header.width * header.height; i++) file.read(img->data[0] + i * 4, 3, 1);
         }
     }
 

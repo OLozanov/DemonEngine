@@ -236,12 +236,12 @@ void PolyDlgImpl::onUScaleUp(wxSpinEvent& event)
 
 void PolyDlgImpl::onVMoveDown(wxSpinEvent& event)
 {
-    m_editor.movePolyV(m_vmoveRate);
+    m_editor.movePolyV(-m_vmoveRate);
 }
 
 void PolyDlgImpl::onVMoveUp(wxSpinEvent& event)
 {
-    m_editor.movePolyV(-m_vmoveRate);
+    m_editor.movePolyV(m_vmoveRate);
 }
 
 void PolyDlgImpl::onVScaleDown(wxSpinEvent& event)

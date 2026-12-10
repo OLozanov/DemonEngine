@@ -67,13 +67,10 @@ public:
     static void Triangle(float width, float height, PlaneType ptype, Block& block);
     static void Plane(float width, float height, PlaneType ptype, Block& block);
     static void Box(float width, float length, float height, Block& block);
-    static void Cylinder(float height, float radius, int sides, bool smooth, bool half, Block& block);
-    static void Cone(float height, float radius, int sides, bool smooth, Block& block);
-    static void Hemisphere(float radius, int sides, bool smooth, Block& block);
-    static void Sphere(float radius, int sides, bool smooth, Block& block);
-
-    static float PixelWidth(const BlockPolygon* polygon);
-    static float PixelHeight(const BlockPolygon* polygon);
+    static void Cylinder(float height, float radius, size_t sides, bool smooth, bool half, Block& block);
+    static void Cone(float height, float radius, size_t sides, bool smooth, Block& block);
+    static void Hemisphere(float radius, size_t sides, bool smooth, Block& block);
+    static void Sphere(float radius, size_t sides, bool smooth, Block& block);
 
 public:
     Block();

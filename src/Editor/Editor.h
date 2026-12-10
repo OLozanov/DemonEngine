@@ -176,6 +176,9 @@ public:
     EditSurface* getPolygonSurface();
     void addSurfaceLayer(Material* mat);
 
+    static float PixelWidth(const Material* material);
+    static float PixelHeight(const Material* material);
+
     void applyMaterialToPolygons();
     void movePolyU(float val);
     void movePolyV(float val);

@@ -54,10 +54,25 @@ Image* LoadBmp(ResourceFile& file)
 	img->data[0] = new uint8_t[size];
 	img->size[0] = size;
 
+	// For BMP Y goes from bottom up, while conventionally from top down
 	if (infoHeader.bitCount == 32)
-		file.read(img->data[0], 1, size);
+	{
+		for (size_t i = 0; i < infoHeader.height; i++)
+		{
+			size_t offset = (infoHeader.height - i - 1) * infoHeader.width * 4;
+			file.read(img->data[0] + offset, 4, infoHeader.width);
+		}
+	}
 	else
-		for (size_t i = 0; i < infoHeader.width * infoHeader.height; i++) file.read(img->data[0] + i * 4, 3, 1);
+	{
+		for (size_t k = 0; k < infoHeader.height; k++)
+			for (size_t i = 0; i < infoHeader.width; i++)
+			{
+				size_t offset = ((infoHeader.height - k - 1) * infoHeader.width + i) * 4;
+
+				file.read(img->data[0] + offset, 3, 1);
+			}
+	}
 
 	BuildMipMaps(img);
 

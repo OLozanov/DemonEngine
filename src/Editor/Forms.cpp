@@ -1255,7 +1255,7 @@ PolyDlg::PolyDlg( wxWindow* parent, wxWindowID id, const wxString& title, const 
 	m_staticText1->Wrap( -1 );
 	bSizer6->Add( m_staticText1, 0, wxALL, 5 );
 
-	m_umoveBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( -1,23 ), wxSP_WRAP );
+	m_umoveBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_HORIZONTAL|wxSP_WRAP );
 	bSizer6->Add( m_umoveBtn, 0, wxALL, 5 );
 
 	m_umoveEdit = new wxTextCtrl( this, wxID_ANY, wxT("16"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1277,7 +1277,7 @@ PolyDlg::PolyDlg( wxWindow* parent, wxWindowID id, const wxString& title, const 
 	m_staticText2->Wrap( -1 );
 	bSizer7->Add( m_staticText2, 0, wxALL, 5 );
 
-	m_uscaleBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( -1,23 ), wxSP_WRAP );
+	m_uscaleBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer7->Add( m_uscaleBtn, 0, wxALL, 5 );
 
 	m_uscaleEdit = new wxTextCtrl( this, wxID_ANY, wxT("2"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1295,7 +1295,7 @@ PolyDlg::PolyDlg( wxWindow* parent, wxWindowID id, const wxString& title, const 
 	m_staticText3->Wrap( -1 );
 	bSizer8->Add( m_staticText3, 0, wxALL, 5 );
 
-	m_vmoveBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( -1,23 ), wxSP_WRAP );
+	m_vmoveBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer8->Add( m_vmoveBtn, 0, wxALL, 5 );
 
 	m_vmoveEdit = new wxTextCtrl( this, wxID_ANY, wxT("16"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1317,7 +1317,7 @@ PolyDlg::PolyDlg( wxWindow* parent, wxWindowID id, const wxString& title, const 
 	m_staticText4->Wrap( -1 );
 	bSizer9->Add( m_staticText4, 0, wxALL, 5 );
 
-	m_vscaleBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( -1,23 ), wxSP_WRAP );
+	m_vscaleBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer9->Add( m_vscaleBtn, 0, wxALL, 5 );
 
 	m_vscaleEdit = new wxTextCtrl( this, wxID_ANY, wxT("2"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1335,7 +1335,7 @@ PolyDlg::PolyDlg( wxWindow* parent, wxWindowID id, const wxString& title, const 
 	m_staticText5->Wrap( -1 );
 	bSizer10->Add( m_staticText5, 0, wxALL, 5 );
 
-	m_rotateBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( -1,23 ), wxSP_WRAP );
+	m_rotateBtn = new wxSpinButton( this, wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer10->Add( m_rotateBtn, 0, wxALL, 5 );
 
 	m_rotateEdit = new wxTextCtrl( this, wxID_ANY, wxT("5"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -2004,10 +2004,10 @@ SurfaceEditDlg::SurfaceEditDlg( wxWindow* parent, wxWindowID id, const wxString&
 	m_staticText43->Wrap( -1 );
 	bSizer84->Add( m_staticText43, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_umoveBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 30,25 ), wxSP_WRAP );
+	m_umoveBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_HORIZONTAL|wxSP_WRAP );
 	bSizer84->Add( m_umoveBtn, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_umoveEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("0.1"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
+	m_umoveEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("16"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
 	bSizer84->Add( m_umoveEdit, 0, wxALIGN_CENTER|wxALL, 5 );
 
 
@@ -2020,7 +2020,7 @@ SurfaceEditDlg::SurfaceEditDlg( wxWindow* parent, wxWindowID id, const wxString&
 	m_staticText44->Wrap( -1 );
 	bSizer85->Add( m_staticText44, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_uscaleBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 30,25 ), wxSP_WRAP );
+	m_uscaleBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer85->Add( m_uscaleBtn, 0, wxALIGN_CENTER|wxALL, 5 );
 
 	m_uscaleEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("2"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
@@ -2036,12 +2036,10 @@ SurfaceEditDlg::SurfaceEditDlg( wxWindow* parent, wxWindowID id, const wxString&
 	m_staticText45->Wrap( -1 );
 	bSizer86->Add( m_staticText45, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_vmoveBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_WRAP );
-	m_vmoveBtn->SetMinSize( wxSize( 30,25 ) );
-
+	m_vmoveBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer86->Add( m_vmoveBtn, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_vmoveEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("0.1"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
+	m_vmoveEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("16"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
 	bSizer86->Add( m_vmoveEdit, 0, wxALL, 5 );
 
 
@@ -2054,7 +2052,7 @@ SurfaceEditDlg::SurfaceEditDlg( wxWindow* parent, wxWindowID id, const wxString&
 	m_staticText46->Wrap( -1 );
 	bSizer87->Add( m_staticText46, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_vscaleBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 30,25 ), wxSP_WRAP );
+	m_vscaleBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer87->Add( m_vscaleBtn, 0, wxALIGN_CENTER|wxALL, 5 );
 
 	m_vscaleEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("2"), wxDefaultPosition, wxSize( 40,-1 ), 0 );
@@ -2070,7 +2068,7 @@ SurfaceEditDlg::SurfaceEditDlg( wxWindow* parent, wxWindowID id, const wxString&
 	m_staticText47->Wrap( -1 );
 	bSizer88->Add( m_staticText47, 0, wxALIGN_CENTER|wxALL, 5 );
 
-	m_rotateBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 30,25 ), wxSP_WRAP );
+	m_rotateBtn = new wxSpinButton( sbSizer2->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 23,23 ), wxSP_WRAP );
 	bSizer88->Add( m_rotateBtn, 0, wxALIGN_CENTER|wxALL, 5 );
 
 	m_rotateEdit = new wxTextCtrl( sbSizer2->GetStaticBox(), wxID_ANY, wxT("5"), wxDefaultPosition, wxSize( 40,-1 ), 0 );

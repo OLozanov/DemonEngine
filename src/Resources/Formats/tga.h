@@ -25,3 +25,9 @@ struct TgaHeader
     uint8_t      imageDescriptor;
 };
 #pragma pack(pop)
+
+enum ImageFlags : uint8_t
+{
+    RightToLeft = 0x10,
+    TopToBottom = 0x20
+};

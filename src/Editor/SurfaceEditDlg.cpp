@@ -6,8 +6,8 @@
 SurfaceEditDlgImpl::SurfaceEditDlgImpl(wxWindow* parent, Editor& editor)
 : SurfaceEditDlg(parent)
 , m_editor(editor)
-, m_umoveRate(0.1f)
-, m_vmoveRate(0.1f)
+, m_umoveRate(16.0f)
+, m_vmoveRate(16.0f)
 , m_uscaleRate(2.0f)
 , m_vscaleRate(2.0f)
 , m_rotateRate(5.0f)
@@ -111,12 +111,12 @@ void SurfaceEditDlgImpl::update()
 
 void SurfaceEditDlgImpl::onUMoveDown(wxSpinEvent& event)
 {
-    m_editor.moveSurfaceTexS(-m_umoveRate);
+    m_editor.moveSurfaceTexS(m_umoveRate);
 }
 
 void SurfaceEditDlgImpl::onUMoveUp(wxSpinEvent& event)
 {
-    m_editor.moveSurfaceTexS(m_umoveRate);
+    m_editor.moveSurfaceTexS(-m_umoveRate);
 }
 
 void SurfaceEditDlgImpl::onUScaleDown(wxSpinEvent& event)

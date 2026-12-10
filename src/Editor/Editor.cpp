@@ -544,6 +544,21 @@ void Editor::addSurfaceLayer(Material* mat)
     }
 }
 
+float Editor::PixelWidth(const Material* material)
+{
+    const Image* img = material->img[Material::map_diffuse].get();
+    float width = img ? img->width : 256.0f;
+
+    return 1.0f / width;
+}
+float Editor::PixelHeight(const Material* material)
+{
+    const Image* img = material->img[Material::map_diffuse].get();
+    float height = img ? img->height : 256.0f;
+
+    return 1.0f / height;
+}
+
 void Editor::applyMaterialToPolygons()
 {
     for (PolygonSelection* poly : m_selectedPolys)
@@ -567,7 +582,7 @@ void Editor::movePolyU(float val)
 {
     for (PolygonSelection* poly : m_selectedPolys)
     {
-        float scale = Block::PixelWidth(poly->origin);
+        float scale = PixelWidth(poly->origin->material.get());
 
         if (poly->origin->surface)
         {
@@ -575,8 +590,6 @@ void Editor::movePolyU(float val)
         }
         else
         {
-            if (poly->owner->type() == BlockType::Subtruct) scale *= -1.0;
-
             poly->origin->tcoord.x += val * scale;
             poly->owner->generateUV(poly->origin);
         }
@@ -589,7 +602,7 @@ void Editor::movePolyV(float val)
 {
     for (PolygonSelection* poly : m_selectedPolys)
     {
-        float scale = Block::PixelHeight(poly->origin);
+        float scale = PixelHeight(poly->origin->material.get());
 
         if (poly->origin->surface)
         {
@@ -676,14 +689,22 @@ void Editor::applyMaterialToSurfaces()
 
 void Editor::moveSurfaceTexS(float val)
 {
-    for (Surface* surface : m_selectedSurfaces) surface->moveTextureS(val);
+    for (Surface* surface : m_selectedSurfaces)
+    {
+        float scale = PixelHeight(surface->material());
+        surface->moveTextureS(val * scale);
+    }
 
     onUpdate();
 }
 
 void Editor::moveSurfaceTexT(float val)
 {
-    for (Surface* surface : m_selectedSurfaces) surface->moveTextureT(val);
+    for (Surface* surface : m_selectedSurfaces)
+    {
+        float scale = PixelWidth(surface->material());
+        surface->moveTextureT(val * scale);
+    }
 
     onUpdate();
 }
