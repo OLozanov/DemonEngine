@@ -34,25 +34,25 @@ Image* LoadBmp(ResourceFile& file)
 		infoHeader.compression != BmpCompression::BITFIELDS)
 		return nullptr;
 
-	Image* img = new Image;
+	Image* image = new Image;
 
-	img->width = infoHeader.width;
-	img->height = infoHeader.height;
-	img->depth = 0;
+	image->width = infoHeader.width;
+	image->height = infoHeader.height;
+	image->depth = 0;
 
-	img->mipmaps = log2(std::min(infoHeader.width, infoHeader.height));
-	img->faces = 1;
+	image->mipmaps = log2(std::min(infoHeader.width, infoHeader.height));
+	image->faces = 1;
 
-	img->format = infoHeader.bitCount == 32 ? FORMAT_B8G8R8A8_UNORM : FORMAT_B8G8R8X8_UNORM;
-	img->elemsz = 4;
+	image->format = infoHeader.bitCount == 32 ? FORMAT_B8G8R8A8_UNORM : FORMAT_B8G8R8X8_UNORM;
+	image->elemsz = 4;
 
-	img->data = new uint8_t*[img->mipmaps];
-	img->size = new long[img->mipmaps];
+	image->data = new uint8_t*[image->mipmaps];
+	image->size = new long[image->mipmaps];
 
 	size_t size = infoHeader.width * infoHeader.height * sizeof(uint32_t);
 
-	img->data[0] = new uint8_t[size];
-	img->size[0] = size;
+	image->data[0] = new uint8_t[size];
+	image->size[0] = size;
 
 	// For BMP Y goes from bottom up, while conventionally from top down
 	if (infoHeader.bitCount == 32)
@@ -60,7 +60,7 @@ Image* LoadBmp(ResourceFile& file)
 		for (size_t i = 0; i < infoHeader.height; i++)
 		{
 			size_t offset = (infoHeader.height - i - 1) * infoHeader.width * 4;
-			file.read(img->data[0] + offset, 4, infoHeader.width);
+			file.read(image->data[0] + offset, 4, infoHeader.width);
 		}
 	}
 	else
@@ -70,11 +70,11 @@ Image* LoadBmp(ResourceFile& file)
 			{
 				size_t offset = ((infoHeader.height - k - 1) * infoHeader.width + i) * 4;
 
-				file.read(img->data[0] + offset, 3, 1);
+				file.read(image->data[0] + offset, 3, 1);
 			}
 	}
 
-	BuildMipMaps(img);
+	BuildMipMaps(image);
 
-	return img;
+	return image;
 }

@@ -368,6 +368,9 @@
     <ClCompile Include="System\Win32\FileMapping.cpp">
       <Filter>Source\System\Win32</Filter>
     </ClCompile>
+    <ClCompile Include="Resources\Formats\png.cpp">
+      <Filter>Source\Resources\Formats</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Game.h">

@@ -8,9 +8,11 @@
 
 #include <iostream>
 
+#undef min
+
 Image* LoadTga(ResourceFile& file)
 {
-    Image* img = nullptr;
+    Image* image = nullptr;
 
     TgaHeader header;
 
@@ -21,29 +23,29 @@ Image* LoadTga(ResourceFile& file)
         if (header.bitsPerPixel != 32 && header.bitsPerPixel != 24)
             return nullptr;
 
-        img = new Image;
+        image = new Image;
 
-        img->width = header.width;
-        img->height = header.height;
-        img->depth = 0;
+        image->width = header.width;
+        image->height = header.height;
+        image->depth = 0;
 
-        img->mipmaps = 1;
-        img->faces = 1;
+        image->mipmaps = log2(std::min(image->width, image->height));
+        image->faces = 1;
 
-        img->elemsz = 4;
+        image->elemsz = 4;
 
         if (header.bitsPerPixel == 24)
-            img->format = FORMAT_B8G8R8X8_UNORM;
+            image->format = FORMAT_B8G8R8X8_UNORM;
 
         if (header.bitsPerPixel == 32)
-            img->format = FORMAT_B8G8R8A8_UNORM;
+            image->format = FORMAT_B8G8R8A8_UNORM;
 
-        size_t size = img->width * img->height * 4;
+        size_t size = image->width * image->height * 4;
 
-        img->data = new uint8_t*[1];
-        img->size = new long[1];
+        image->data = new uint8_t*[image->mipmaps];
+        image->size = new long[image->mipmaps];
 
-        img->data[0] = new uint8_t[size];
+        image->data[0] = new uint8_t[size];
 
         if (header.idLength) file.move(header.idLength, ResourceFile::Cur);
 
@@ -56,7 +58,7 @@ Image* LoadTga(ResourceFile& file)
                 for (size_t i = 0; i < header.height; i++)
                 {
                     size_t offset = (header.height - i - 1) * header.width * 4;
-                    file.read(img->data[0] + offset, 4, header.width);
+                    file.read(image->data[0] + offset, 4, header.width);
                 }
             }
             else
@@ -66,18 +68,20 @@ Image* LoadTga(ResourceFile& file)
                     {
                         size_t offset = ((header.height - k - 1) * header.width + i) * 4;
 
-                        file.read(img->data[0] + offset, 3, 1);
+                        file.read(image->data[0] + offset, 3, 1);
                     }
             }
         }
         else
         {
             if (header.bitsPerPixel == 32)
-                file.read(img->data[0], 1, size);
+                file.read(image->data[0], 1, size);
             else
-                for (size_t i = 0; i < header.width * header.height; i++) file.read(img->data[0] + i * 4, 3, 1);
+                for (size_t i = 0; i < header.width * header.height; i++) file.read(image->data[0] + i * 4, 3, 1);
         }
     }
 
-    return img;
+    BuildMipMaps(image);
+
+    return image;
 }

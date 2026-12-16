@@ -105,6 +105,7 @@ Image* ResourceManager::GetImage(const std::string& name)
         {
             if (extension == "bmp") image = LoadBmp(*file);
             if (extension == "tga") image = LoadTga(*file);
+            if (extension == "png") image = LoadPng(*file);
             if (extension == "dds") image = LoadDds(*file);
         }
 
